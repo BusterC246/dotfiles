@@ -28,8 +28,20 @@ credentials. Keep the included `.gitignore` when copying to a new repository.
    npx -y rea-agents@7.2.0 doctor --provider ghidra --json
    ```
 
-   The optional [snip plugin](https://github.com/VincentHardouin/opencode-snip/blob/v3.0.1/README.md)
-   needs the separate `snip` executable on `PATH` to filter output.
+   The [snip plugin](https://github.com/VincentHardouin/opencode-snip/blob/v3.0.2/README.md)
+   filters shell output when the separate `snip` executable is on `PATH`.
+   On Gentoo there is no Portage package; install it user-local with Go:
+
+   ```sh
+   go install github.com/edouard-claude/snip/cmd/snip@v0.27.0
+   ```
+
+   This installs into `${GOPATH:-$HOME/go}/bin`; the shared shell environment
+   adds `${XDG_DATA_HOME:-$HOME/.local/share}/go/bin` to `PATH`. Check with
+   `snip --version` and restart OpenCode if it started before that directory
+   was on `PATH`. A Go-installed binary can report `vdev` because the version
+   is not stamped; `go version -m "$(command -v snip)"` shows the exact module
+   version.
 4. Check `opencode models` and `opencode models --standalone` before relying
    on the preset. Free models can disappear. Observer requires a separately
    configured NVIDIA provider. Never put provider secrets in these files.

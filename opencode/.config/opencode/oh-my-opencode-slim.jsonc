@@ -1,13 +1,11 @@
 {
-  "$schema": "https://unpkg.com/oh-my-opencode-slim@3.0.9/oh-my-opencode-slim.schema.json",
+  "$schema": "https://unpkg.com/oh-my-opencode-slim@3.0.10/oh-my-opencode-slim.schema.json",
   "preset": "free",
   "setDefaultAgent": true,
   "disabled_agents": [],
   "disabled_tools": [],
-  "disabled_skills": [],
   "disabled_hooks": [],
   "disabled_commands": [],
-  "disabled_mcps": [],
   "image_routing": "auto",
   "multiplexer": {
     "type": "none"
@@ -54,43 +52,12 @@
   },
   "acpAgents": {},
   "agents": {
-    "oracle": {
-      "permission": {
-        "edit": "deny",
-        "bash": "ask",
-        "task": "allow"
-      },
-      "mcps": []
-    },
-    "explorer": {
-      "permission": {
-        "edit": "deny",
-        "bash": "ask",
-        "task": "allow"
-      },
-      "mcps": [
-        "context7",
-        "gh_grep"
-      ]
-    },
     "observer": {
       "model": [
         "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
         "nvidia/stepfun-ai/step-5-preview",
         "nvidia/moonshotai/kimi-k3.1-pro"
-      ],
-      "permission": {
-        "task": {
-          "*": "deny"
-        }
-      }
-    },
-    "fixer": {
-      "permission": {
-        "task": {
-          "observer": "allow"
-        }
-      }
+      ]
     }
   },
   "presets": {
@@ -114,12 +81,6 @@
           },
           "opencode/iceman-free"
         ],
-        "skills": [
-          "*"
-        ],
-        "mcps": [
-          "*"
-        ],
         "description": "Master delegator and strategic coordinator"
       },
       "oracle": {
@@ -141,11 +102,6 @@
           },
           "opencode/iceman-free"
         ],
-        "skills": [
-          "simplify",
-          "verification"
-        ],
-        "mcps": [],
         "description": "Strategic advisor, debugger, QA gate reviewer"
       },
       "explorer": {
@@ -165,7 +121,6 @@
           "opencode/nemotron-3.5-lightning-free",
           "opencode/mimo-v2.6-flash-free"
         ],
-        "skills": [],
         "description": "Read-only codebase search, documentation lookup and external research"
       },
       "fixer": {
@@ -188,11 +143,6 @@
           "opencode/iceman-free",
           "opencode/mimo-v2.6-flash-free"
         ],
-        "skills": [
-          "refactor",
-          "verification"
-        ],
-        "mcps": [],
         "description": "Implementation specialist — refactoring, edits, TDD verification"
       },
       "council": {
@@ -209,8 +159,6 @@
             "id": "opencode/flint-v1.1-free"
           }
         ],
-        "skills": [],
-        "mcps": [],
         "description": "Council synthesizer — merges parallel councillor answers"
       },
       "designer": {
@@ -225,13 +173,9 @@
           },
           "opencode/mimo-v2.6-flash-free"
         ],
-        "skills": [],
-        "mcps": [],
         "description": "UI/UX implementation and visual excellence"
       },
       "observer": {
-        "skills": [],
-        "mcps": [],
         "description": "Read-only visual analysis of images, PDFs and diagrams",
         "model": [
           "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",

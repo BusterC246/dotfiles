@@ -3,8 +3,8 @@
   "model": "opencode/nemotron-3.5-super-vl-free",
   "default_agent": "orchestrator",
   "plugins": [
-    "oh-my-opencode-slim@3.0.9",
-    "opencode-snip@3.0.1"
+    "oh-my-opencode-slim@3.0.10",
+    "opencode-snip@3.0.2"
   ],
   "instructions": [
     "AGENTS.md"
@@ -16,9 +16,6 @@
     },
     "summary": {
       "model": "opencode/nemotron-3.5-lightning-free"
-    },
-    "compaction": {
-      "model": "opencode/muse-ember-1.1-free"
     },
     "explorer": {
       "steps": 8
