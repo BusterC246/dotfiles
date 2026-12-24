@@ -1,6 +1,6 @@
 ---
 name: user-permissions
-description: Linux user and permission management
+description: "Linux user and permission management: create and modify users and groups, sudo and sudoers, ACLs, and special permission bits."
 version: 1.0.0
 author: terminal-skills
 tags: [linux, user, group, sudo, acl, permissions]

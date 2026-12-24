@@ -107,8 +107,6 @@ require("lazy").setup({
 					sh = { "shfmt" },
 					tex = { "tex-fmt" },
 					typst = { "typstyle" },
-					verilog = { "ece2300-format" },
-					systemverilog = { "ece2300-format" },
 				},
 				format_on_save = {
 					timeout_ms = 500,
@@ -274,7 +272,11 @@ require("lazy").setup({
 
 				-- SystemVerilog LSP (verible) — installed via mason
 				vim.lsp.config("verible", {
-					cmd = { vim.fn.stdpath("data") .. "/mason/packages/verible/verible-v0.0-4171-ga5e38787/bin/verible-verilog-ls", "--rules_config_search" },
+					cmd = {
+						vim.fn.stdpath("data")
+							.. "/mason/packages/verible/verible-v0.0-4171-ga5e38787/bin/verible-verilog-ls",
+						"--rules_config_search",
+					},
 					filetypes = { "verilog", "systemverilog" },
 					root_dir = function(fname)
 						local util = require("lspconfig.util")

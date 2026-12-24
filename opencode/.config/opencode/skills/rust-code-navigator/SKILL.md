@@ -1,23 +1,23 @@
 ---
 name: rust-code-navigator
-description: "Navigate Rust code using LSP. Triggers on: /navigate, go to definition, find references, where is defined, 跳转定义, 查找引用, 定义在哪, 谁用了这个"
-argument-hint: "<symbol> [in file.rs:line]"
-allowed-tools: ["LSP", "Read", "Glob"]
+description: "Locate Rust code: definitions, references, and project structure"
 ---
 
 # Rust Code Navigator
 
 Navigate large Rust codebases efficiently using Language Server Protocol.
 
+Use the examples as requests, not shell commands. OpenCode v2 does not provide native LSP tools. Treat LSP operations below as conceptual examples only. Use project search, inspect definitions and callers, and check available compiler or test results. Flag ambiguous matches, macros and dynamic dispatch rather than claiming complete coverage. Do not install tools or edit files for a read-only query.
+
 ## Usage
 
 ```
-/rust-code-navigator <symbol> [in file.rs:line]
+@rust-code-navigator <symbol> [in file.rs:line]
 ```
 
 **Examples:**
-- `/rust-code-navigator parse_config` - Find definition of parse_config
-- `/rust-code-navigator MyStruct in src/lib.rs:42` - Navigate from specific location
+- `@rust-code-navigator parse_config` - Find definition of parse_config
+- `@rust-code-navigator MyStruct in src/lib.rs:42` - Navigate from specific location
 
 ## LSP Operations
 

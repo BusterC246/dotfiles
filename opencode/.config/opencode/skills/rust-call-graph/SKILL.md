@@ -1,18 +1,18 @@
 ---
 name: rust-call-graph
-description: "Visualize Rust function call graphs using LSP. Triggers on: /call-graph, call hierarchy, who calls, what calls, 调用图, 调用关系, 谁调用了, 调用了谁"
-argument-hint: "<function_name> [--depth N] [--direction in|out|both]"
-allowed-tools: ["LSP", "Read", "Glob"]
+description: "Map Rust function call relationships: callers, callees, call hierarchy"
 ---
 
 # Rust Call Graph
 
 Visualize function call relationships using LSP call hierarchy.
 
+Use the examples as requests, not shell commands. OpenCode v2 does not provide native LSP tools. Treat LSP operations below as conceptual examples only. Use project search, inspect definitions and callers, and check available compiler or test results. Flag ambiguous matches, macros and dynamic dispatch rather than claiming complete coverage. Do not install tools or edit files for a read-only query.
+
 ## Usage
 
 ```
-/rust-call-graph <function_name> [--depth N] [--direction in|out|both]
+@rust-call-graph <function_name> [--depth N] [--direction in|out|both]
 ```
 
 **Options:**
@@ -20,9 +20,9 @@ Visualize function call relationships using LSP call hierarchy.
 - `--direction`: `in` (callers), `out` (callees), `both`
 
 **Examples:**
-- `/rust-call-graph process_request` - Show both callers and callees
-- `/rust-call-graph handle_error --direction in` - Show only callers
-- `/rust-call-graph main --direction out --depth 5` - Deep callee analysis
+- `@rust-call-graph process_request` - Show both callers and callees
+- `@rust-call-graph handle_error --direction in` - Show only callers
+- `@rust-call-graph main --direction out --depth 5` - Deep callee analysis
 
 ## LSP Operations
 

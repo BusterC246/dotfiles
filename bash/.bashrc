@@ -12,3 +12,5 @@ set -o vi
 [ -r "$HOME/.config/shell/interactive.sh" ] && . "$HOME/.config/shell/interactive.sh"
 
 . "$HOME/.local/bin/env"
+
+export GHIDRA_INSTALL_DIR=/tmp/ghidra

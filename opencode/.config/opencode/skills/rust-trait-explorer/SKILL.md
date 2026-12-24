@@ -1,23 +1,23 @@
 ---
 name: rust-trait-explorer
-description: "Explore Rust trait implementations using LSP. Triggers on: /trait-impl, find implementations, who implements, trait 实现, 谁实现了, 实现了哪些trait"
-argument-hint: "<TraitName|StructName>"
-allowed-tools: ["LSP", "Read", "Glob", "Grep"]
+description: "Find Rust trait implementations and trait usages"
 ---
 
 # Rust Trait Explorer
 
 Discover trait implementations and understand polymorphic designs.
 
+Use the examples as requests, not shell commands. OpenCode v2 does not provide native LSP tools. Treat LSP operations below as conceptual examples only. Use project search, inspect definitions and callers, and check available compiler or test results. Flag ambiguous matches, macros and dynamic dispatch rather than claiming complete coverage. Do not install tools or edit files for a read-only query.
+
 ## Usage
 
 ```
-/rust-trait-explorer <TraitName|StructName>
+@rust-trait-explorer <TraitName|StructName>
 ```
 
 **Examples:**
-- `/rust-trait-explorer Handler` - Find all implementors of Handler trait
-- `/rust-trait-explorer MyStruct` - Find all traits implemented by MyStruct
+- `@rust-trait-explorer Handler` - Find all implementors of Handler trait
+- `@rust-trait-explorer MyStruct` - Find all traits implemented by MyStruct
 
 ## LSP Operations
 

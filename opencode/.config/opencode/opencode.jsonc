@@ -1,0 +1,82 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/nemotron-3.5-super-vl-free",
+  "default_agent": "orchestrator",
+  "plugins": [
+    "oh-my-opencode-slim@3.0.9",
+    "opencode-snip@3.0.1"
+  ],
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "shell": "{env:SHELL}",
+  "agents": {
+    "title": {
+      "disabled": true
+    },
+    "summary": {
+      "model": "opencode/nemotron-3.5-lightning-free"
+    },
+    "compaction": {
+      "model": "opencode/muse-ember-1.1-free"
+    },
+    "explorer": {
+      "steps": 8
+    },
+    "oracle": {
+      "steps": 8
+    },
+    "fixer": {
+      "steps": 12
+    }
+  },
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 12000
+    }
+  },
+  "providers": {
+    "opencode": {
+      "settings": {
+        "timeout": 120000,
+        "chunkTimeout": 120000
+      }
+    }
+  },
+  "snapshots": true,
+  "formatter": true,
+  "experimental": {
+    "subagent_depth": 2,
+    "todo": true
+  },
+  "mcp": {
+    "servers": {
+      "rea": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "rea-agents@6.8.0",
+          "mcp"
+        ],
+        "environment": {
+          "GHIDRA_INSTALL_DIR": "{file:.local/ghidra-dir}"
+        },
+        "disabled": true
+      },
+      "memory": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-memory@2.2.4"
+        ],
+        "environment": {
+          "MEMORY_FILE_PATH": "{file:.local/memory-file}"
+        },
+        "disabled": false
+      }
+    }
+  }
+}

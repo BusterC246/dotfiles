@@ -1,559 +1,637 @@
 ---
 name: prompt-engineering
-description: Use this skill when you writing commands, hooks, skills for Agent, or prompts for sub agents or any other LLM interaction, including optimizing prompts, improving LLM outputs, or designing production prompt templates.
+description: Design, test, and optimize prompts for LLMs, including system prompts, few-shot, chain-of-thought, template management, technique selection, and prompt versioning.
+license: MIT
+compatibility: opencode
+metadata:
+  category: ai-engineering
+  stack: prompt-engineering
+  version: "1.0.0"
 ---
 
-# Prompt Engineering Patterns
+# Prompt Engineering
 
-Advanced prompt engineering techniques to maximize LLM performance, reliability, and controllability.
+Use this skill when designing, testing, or optimizing prompts for LLM applications — including system prompt design, few-shot examples, chain-of-thought reasoning, prompt templates, technique selection, and prompt versioning.
 
-## Core Capabilities
+The objective is to craft prompts that produce consistent, correct, and well-structured LLM output while minimizing token waste, latency, and iteration cost.
 
-### 1. Few-Shot Learning
+Scope: prompt design and optimization, not application security or output validation.
 
-Teach the model by showing examples instead of explaining rules. Include 2-5 input-output pairs that demonstrate the desired behavior. Use when you need consistent formatting, specific reasoning patterns, or handling of edge cases. More examples improve accuracy but consume tokens—balance based on task complexity.
+## When to Use This Skill
 
-**Example:**
+Load this skill when the task involves any of the following:
 
-```markdown
-Extract key information from support tickets:
+- writing or refining a system prompt for an LLM application
+- selecting a prompting technique (few-shot, CoT, role, persona, structured output)
+- designing few-shot examples for consistent output
+- managing prompt templates across environments (dev, staging, production)
+- testing and comparing prompt variants
+- optimizing prompts for token efficiency, latency, or quality
+- versioning prompts and tracking changes
+- debugging poor LLM output caused by prompt quality (not security or infrastructure)
+- designing prompts for multi-step or agentic workflows
 
-Input: "My login doesn't work and I keep getting error 403"
-Output: {"issue": "authentication", "error_code": "403", "priority": "high"}
+Do not load this skill for:
 
-Input: "Feature request: add dark mode to settings"
-Output: {"issue": "feature_request", "error_code": null, "priority": "low"}
+- prompt injection defense or security hardening
+- structured output parsing and validation
+- general LLM application security
+- model serving or infrastructure
+- offline evaluation methodology or test sets
 
-Now process: "Can't upload files larger than 10MB, getting timeout"
+Prefer direct, testable instructions. Ask for concise rationale and evidence, not private reasoning. Treat examples as illustrations. Run live evaluations only with user authorization.
+
+## Prompt Anatomy
+
+### Core Components
+
+Every prompt consists of some or all of these components, ordered by decreasing priority:
+
+| Component | Purpose | Example |
+|-----------|---------|---------|
+| **System instruction** | Defines the model's role, constraints, and behavior | "You are a senior code reviewer." |
+| **Context** | Background information the model needs | "The codebase uses FastAPI and SQLAlchemy." |
+| **Task description** | What the model should do | "Review the following pull request for bugs." |
+| **Output format** | How the response should be structured | "Return a JSON object with fields: severity, file, recommendation." |
+| **Constraints** | Boundaries on the response | "Do not suggest adding new dependencies." |
+| **Few-shot examples** | Input-output pairs demonstrating desired behavior | "Input: ... Output: ..." |
+| **User input** | The specific request or data to process | "```python\nprint('hello')\n```" |
+
+### Context Window Budget
+
+Plan token allocation within the model's context window:
+
+```text
+Total context window:             8,000  (for gpt-4o-mini)
+├── System prompt:               ~1,000  (role, constraints, format)
+├── Few-shot examples:           ~1,500  (2-3 examples)
+├── Retrieved context (RAG):     ~3,000  (relevant documents)
+├── Conversation history:        ~1,500  (recent turns)
+├── User input:                    ~500  (current request)
+├── Buffer for response:         ~1,000  (generated output)
+└── Remaining headroom:          ~1,500  (safety margin)
 ```
 
-### 2. Chain-of-Thought Prompting
+Leave 10-20% headroom. Prompts that fill the entire context window degrade output quality and increase latency.
 
-Request step-by-step reasoning before the final answer. Add "Let's think step by step" (zero-shot) or include example reasoning traces (few-shot). Use for complex problems requiring multi-step logic, mathematical reasoning, or when you need to verify the model's thought process. Improves accuracy on analytical tasks by 30-50%.
+## Technique Selection
 
-**Example:**
+### Prompting Techniques Comparison
 
-```markdown
-Analyze this bug report and determine root cause.
+| Technique | Best For | Token Cost | When to Use |
+|-----------|----------|------------|-------------|
+| **Zero-shot** | Simple, well-defined tasks | Low | The model already knows what to do |
+| **Few-shot** | Format control, style mimicry | Medium | Model produces inconsistent output without examples |
+| **Chain-of-thought (CoT)** | Reasoning, math, multi-step logic | Medium | Task requires step-by-step reasoning |
+| **Role prompting** | Tone, perspective, domain expertise | Low | Output needs a specific voice or authority level |
+| **Persona prompting** | Consistent character or viewpoint | Low | Brand voice, customer-facing chat, creative writing |
+| **Structured output** | JSON, typed data, tool calls | Low | Machine-consumable output required |
+| **Step-back prompting** | Abstract reasoning before specific answer | Medium | Task requires understanding the principles before the specifics |
+| **Tree-of-thought** | Complex exploration with branching | High | Open-ended problems, creative brainstorming |
+| **Self-consistency** | High-stakes reasoning tasks | High* | Need confidence estimate; multiple CoT runs sampled |
+| **Generated knowledge** | Factual accuracy, domain tasks | Medium | Model lacks domain context; generate knowledge first |
 
-Think step by step:
-1. What is the expected behavior?
-2. What is the actual behavior?
-3. What changed recently that could cause this?
-4. What components are involved?
-5. What is the most likely root cause?
+\* Self-consistency runs N parallel CoT chains and votes on the answer. Cost scales linearly with N.
 
-Bug: "Users can't save drafts after the cache update deployed yesterday"
+### Decision Flow
+
+```
+Is the model likely to know what to do without examples?
+├── Yes → Zero-shot
+|   ├── Does output format matter? → Add format instruction
+|   └── No format needed → Done
+└── No → Few-shot
+    ├── Does the task require reasoning?
+    |   ├── Yes → Chain-of-thought
+    |   |   ├── Is correctness critical? → Self-consistency
+    |   |   └── Correctness less critical → Simple CoT
+    |   └── No → Standard few-shot
+    ├── Does tone or voice matter?
+    |   ├── Yes → Role or persona prompting
+    |   └── No → Standard instruction
+    └── Does output need to be machine-readable?
+        └── Yes → Structured output format
 ```
 
-### 3. Prompt Optimization
+### Technique Limitations
 
-Systematically improve prompts through testing and refinement. Start simple, measure performance (accuracy, consistency, token usage), then iterate. Test on diverse inputs including edge cases. Use A/B testing to compare variations. Critical for production prompts where consistency and cost matter.
+| Technique | Common Failure Mode | Mitigation |
+|-----------|-------------------|------------|
+| Zero-shot | Inconsistent output across calls | Add minimal format constraints |
+| Few-shot | Model copies example patterns too rigidly | Vary examples; add variation instructions |
+| Chain-of-thought | Model can reason correctly to wrong answer | Add verification step: "Double-check your reasoning" |
+| Role prompting | Model over-commits to role | Balance role with task constraints |
+| Structured output | Model adds commentary outside the structure | Explicitly forbid extra text |
 
-**Example:**
+## System Prompt Design
 
-```markdown
-Version 1 (Simple): "Summarize this article"
-→ Result: Inconsistent length, misses key points
+### Principles
 
-Version 2 (Add constraints): "Summarize in 3 bullet points"
-→ Result: Better structure, but still misses nuance
+1. **Be specific, not verbose.** More words do not mean better instructions. Every sentence should add precision.
+2. **State what to do, not what not to do.** "Output only the JSON object" works better than "Do not output anything except the JSON object."
+3. **Put the most important instruction first.** Models pay more attention to early content.
+4. **Use consistent terminology.** Do not use "task", "job", and "assignment" interchangeably in the same prompt.
+5. **Test with the weakest model.** If it works on the cheapest/fastest model, it will work better on expensive ones.
 
-Version 3 (Add reasoning): "Identify the 3 main findings, then summarize each"
-→ Result: Consistent, accurate, captures key information
+### System Prompt Template
+
+```text
+You are a [role]. You specialize in [domain].
+
+## Your Task
+[clear, specific description of what the model should do]
+
+## Constraints
+- [constraint 1]
+- [constraint 2]
+- [constraint 3]
+
+## Output Format
+[exact format specification]
+
+## Examples
+[2-3 few-shot examples if needed]
+
+## Context
+[background information the model needs]
 ```
 
-### 4. Template Systems
+### System Prompt Anti-Patterns
 
-Build reusable prompt structures with variables, conditional sections, and modular components. Use for multi-turn conversations, role-based interactions, or when the same pattern applies to different inputs. Reduces duplication and ensures consistency across similar tasks.
+| Anti-Pattern | Problem | Fix |
+|---|---|---|
+| "You are an AI assistant" | Generic, no guidance | Be specific: "You are a customer support agent for Acme Corp." |
+| Multiple conflicting instructions | Model cannot satisfy both | Prioritize: "Safety is more important than completeness." |
+| Overly long constraints list | Model ignores or forgets | Group related constraints; limit to 5-7 |
+| Vague quality instructions | Not testable | "Responses must cite line numbers" vs. "Be thorough" |
+| Instructions buried in middle | Model skips or deprioritizes | Put critical instructions at the start |
 
-**Example:**
+## Few-Shot Example Design
+
+### Example Quality Criteria
+
+Every few-shot example must be:
+
+1. **Correct** — the expected output is accurate
+2. **Consistent** — follows the same format as all other examples
+3. **Representative** — reflects the distribution of real inputs
+4. **Distinct** — covers different patterns, not minor variations of the same case
+5. **Balanced** — edge cases and common cases both represented
+
+### Example Selection
+
+| Example Type | Purpose | Count |
+|-------------|---------|-------|
+| Standard case | Shows normal expected behavior | 1-2 |
+| Edge case | Shows handling of unusual input | 1 |
+| Negative example | Shows what not to do (optional) | 0-1 |
+
+### Few-Shot Template
+
+```text
+Input: [example input 1]
+Output: [example output 1]
+
+Input: [example input 2]
+Output: [example output 2]
+
+Input: {user_input}
+Output:
+```
+
+Leave the final "Output:" line incomplete so the model continues from there.
+
+### Common Few-Shot Mistakes
+
+- **Too many examples** — context window fills; quality degrades after 5-10 examples
+- **Examples too similar** — model memorizes the pattern instead of learning the rule
+- **Wrong ordering** — model pays more attention to early and late examples (primacy/recency effects)
+- **Examples with errors** — model reproduces the errors in its output
+- **Examples that contradict the system prompt** — model follows examples over instructions
+
+## Chain-of-Thought Prompting
+
+### Simple CoT
+
+Append "Let's think step by step" or equivalent to the prompt:
+
+```text
+Question: {question}
+Let's think step by step, then provide the final answer.
+```
+
+### Structured CoT
+
+Provide a reasoning template:
+
+```text
+Question: {question}
+
+Reasoning:
+1. First, identify what the question is asking.
+2. Break down the problem into components.
+3. Work through each component.
+4. Combine the results.
+
+Final answer:
+```
+
+### CoT with Verification
+
+```text
+Question: {question}
+
+Step 1: Restate the question in your own words.
+Step 2: Break down the information given.
+Step 3: Work through the reasoning.
+Step 4: State your conclusion.
+Step 5: Verify your conclusion against the question. Does it fully answer what was asked?
+Step 6: Provide the final answer.
+```
+
+### When CoT Hurts
+
+- Tasks where the model is already highly accurate without reasoning
+- Tasks where reasoning steps are obvious and add no value
+- Very simple factual lookups (a date, a name, a definition)
+- Tasks where step-by-step reasoning leads to overthinking
+
+## Prompt Templates
+
+### Template Management
+
+Store prompts as versioned files, not string literals in code:
 
 ```python
-# Reusable code review template
-template = """
-Review this {language} code for {focus_area}.
+from string import Template
+import yaml
 
-Code:
-{code_block}
+class PromptManager:
+    def __init__(self, prompts_dir: str = "prompts"):
+        self.prompts: dict[str, str] = {}
+        self._load_prompts(prompts_dir)
 
-Provide feedback on:
-{checklist}
-"""
+    def _load_prompts(self, directory: str):
+        for path in Path(directory).glob("*.prompt"):
+            self.prompts[path.stem] = path.read_text()
 
-# Usage
-prompt = template.format(
-    language="Python",
-    focus_area="security vulnerabilities",
-    code_block=user_code,
-    checklist="1. SQL injection\n2. XSS risks\n3. Authentication"
-)
+    def render(self, name: str, **kwargs) -> str:
+        template = self.prompts.get(name)
+        if not template:
+            raise ValueError(f"Unknown prompt: {name}")
+        return Template(template).safe_substitute(**kwargs)
 ```
 
-### 5. System Prompt Design
+### Template Variables
 
-Set global behavior and constraints that persist across the conversation. Define the model's role, expertise level, output format, and safety guidelines. Use system prompts for stable instructions that shouldn't change turn-to-turn, freeing up user message tokens for variable content.
+```text
+# review-code.prompt
+You are a senior {{ language }} developer reviewing code.
 
-**Example:**
-
-```markdown
-System: You are a senior backend engineer specializing in API design.
-
-Rules:
-- Always consider scalability and performance
-- Suggest RESTful patterns by default
-- Flag security concerns immediately
-- Provide code examples in Python
-- Use early return pattern
-
-Format responses as:
-1. Analysis
-2. Recommendation
-3. Code example
-4. Trade-offs
+## Code to Review
+```{{ language }}
+{{ code }}
 ```
 
-## Key Patterns
+## Review Focus
+- {{ focus_areas }}
 
-### Progressive Disclosure
-
-Start with simple prompts, add complexity only when needed:
-
-1. **Level 1**: Direct instruction
-   - "Summarize this article"
-
-2. **Level 2**: Add constraints
-   - "Summarize this article in 3 bullet points, focusing on key findings"
-
-3. **Level 3**: Add reasoning
-   - "Read this article, identify the main findings, then summarize in 3 bullet points"
-
-4. **Level 4**: Add examples
-   - Include 2-3 example summaries with input-output pairs
-
-### Instruction Hierarchy
-
-```
-[System Context] → [Task Instruction] → [Examples] → [Input Data] → [Output Format]
+## Instructions
+{{ instructions }}
 ```
 
-### Error Recovery
+### Prompt File Organization
 
-Build prompts that gracefully handle failures:
+```text
+prompts/
+├── production/           # Tested, approved prompts
+│   ├── chat-system.prompt
+│   ├── summarization.prompt
+│   └── code-review.prompt
+├── staging/              # Pending approval
+│   └── chat-system-v2.prompt
+├── experiments/          # Active iterations
+│   ├── chat-system-v3a.prompt
+│   └── chat-system-v3b.prompt
+└── archived/             # Previous versions
+    └── chat-system-v1.prompt
+```
 
-- Include fallback instructions
-- Request confidence scores
-- Ask for alternative interpretations when uncertain
-- Specify how to indicate missing information
+### Variable Injection Safety
 
-## Best Practices
-
-1. **Be Specific**: Vague prompts produce inconsistent results
-2. **Show, Don't Tell**: Examples are more effective than descriptions
-3. **Test Extensively**: Evaluate on diverse, representative inputs
-4. **Iterate Rapidly**: Small changes can have large impacts
-5. **Monitor Performance**: Track metrics in production
-6. **Version Control**: Treat prompts as code with proper versioning
-7. **Document Intent**: Explain why prompts are structured as they are
-
-## Common Pitfalls
-
-- **Over-engineering**: Starting with complex prompts before trying simple ones
-- **Example pollution**: Using examples that don't match the target task
-- **Context overflow**: Exceeding token limits with excessive examples
-- **Ambiguous instructions**: Leaving room for multiple interpretations
-- **Ignoring edge cases**: Not testing on unusual or boundary inputs
-
-## Integration Patterns
-
-### With RAG Systems
+When injecting user data into prompt templates, escape or sanitize to prevent unintended behavior:
 
 ```python
-# Combine retrieved context with prompt engineering
-prompt = f"""Given the following context:
-{retrieved_context}
-
-{few_shot_examples}
-
-Question: {user_question}
-
-Provide a detailed answer based solely on the context above. If the context doesn't contain enough information, explicitly state what's missing."""
+def safe_substitute(template: str, variables: dict) -> str:
+    """Replace variables while escaping unsafe content."""
+    for key, value in variables.items():
+        if isinstance(value, str):
+            # Wrap user-provided values in delimiters
+            template = template.replace(
+                f"{{{{ {key} }}}}",
+                f"---BEGIN {key.upper()}---\n{value}\n---END {key.upper()}---"
+            )
+    return template
 ```
 
-### With Validation
+
+## Prompt Testing
+
+### Testing Methodology
+
+Test prompts systematically before deployment:
+
+1. **Unit test** — does the prompt produce the expected output structure for known inputs?
+2. **Edge case test** — does it handle empty input, very long input, unusual input?
+3. **Regression test** — does a change break previously working behavior?
+4. **A/B comparison** — which of two prompt variants performs better?
+5. **Model comparison** — does the prompt work across different models?
+
+### Prompt Test Runner
 
 ```python
-# Add self-verification step
-prompt = f"""{main_task_prompt}
+class PromptTestRunner:
+    def __init__(self, model: str = "gpt-4o-mini"):
+        self.model = model
+        self.results: list[PromptTestResult] = []
 
-After generating your response, verify it meets these criteria:
-1. Answers the question directly
-2. Uses only information from provided context
-3. Cites specific sources
-4. Acknowledges any uncertainty
+    def run_test(self, prompt: str, test_case: PromptTestCase) -> PromptTestResult:
+        response = llm_client.completions.create(
+            model=self.model,
+            prompt=prompt.format(input=test_case.input),
+            temperature=0,
+        )
+        passed = test_case.validator(response.text, test_case.expected)
+        return PromptTestResult(
+            test_name=test_case.name,
+            passed=passed,
+            input=test_case.input,
+            output=response.text,
+            expected=test_case.expected,
+            latency_ms=response.usage.total_time,
+        )
 
-If verification fails, revise your response."""
+    def run_suite(self, prompt: str, suite: list[PromptTestCase]) -> TestSummary:
+        for case in suite:
+            self.results.append(self.run_test(prompt, case))
+        passed = sum(1 for r in self.results if r.passed)
+        return TestSummary(
+            total=len(self.results),
+            passed=passed,
+            failed=len(self.results) - passed,
+            pass_rate=passed / len(self.results),
+        )
 ```
 
-## Performance Optimization
+### Test Case Categories
 
-### Token Efficiency
+| Category | Examples |
+|----------|----------|
+| Happy path | Typical input the prompt was designed for |
+| Edge input | Empty string, very long text, special characters |
+| Format variants | Markdown, JSON, code blocks, multiple languages |
+| Ambiguity | Input that could be interpreted multiple ways |
+| Off-topic | Input unrelated to the prompt's purpose |
+| Boundary | Input at or near context window limits |
 
-- Remove redundant words and phrases
-- Use abbreviations consistently after first definition
-- Consolidate similar instructions
-- Move stable content to system prompts
+### Evaluating Prompt Quality
 
-### Latency Reduction
+| Metric | What It Measures | How to Measure |
+|--------|-----------------|----------------|
+| Output consistency | Same input produces similar outputs | Run N times with temperature=0; measure variance |
+| Format compliance | Output matches expected structure | Parse and validate |
+| Task accuracy | Output is correct for the task | Compare against golden answers |
+| Token efficiency | Output is not unnecessarily verbose | Track output token count vs. expected |
+| Latency | Time to first token and total time | Measure at model API level |
+| Refusal rate | Model refuses to perform the task | Track "I cannot" / "I'm unable" patterns |
 
-- Minimize prompt length without sacrificing quality
-- Use streaming for long-form outputs
-- Cache common prompt prefixes
-- Batch similar requests when possible
+## Prompt Versioning
 
----
+### Versioning Strategy
 
-# Agent Prompting Best Practices
+Every prompt change should be tracked like a code change:
 
-Based on Anthropic's official best practices for agent prompting.
+1. **Semantic versioning** — major for structural changes, minor for refinements, patch for fixes
+2. **Changelog** — document what changed and why
+3. **A/B test results** — data supporting the new version
+4. **Rollback plan** — how to revert if the new version regresses
 
-## Core principles
+### Prompt Version Metadata
 
-### Context Window
+Store metadata alongside the prompt file:
 
-The “context window” refers to the entirety of the amount of text a language model can look back on and reference when generating new text plus the new text it generates. This is different from the large corpus of data the language model was trained on, and instead represents a “working memory” for the model. A larger context window allows the model to understand and respond to more complex and lengthy prompts, while a smaller context window may limit the model’s ability to handle longer prompts or maintain coherence over extended conversations.
+```yaml
+# chat-system-v2.prompt.meta.yaml
+version: "2.0.0"
+created: 2026-07-09
+author: "developer@example.com"
+model: "gpt-4o-mini"
+temperature: 0.3
+changes:
+  - "Added explicit output format instructions"
+  - "Reduced system prompt from 1200 to 800 tokens"
+  - "Replaced generic examples with domain-specific ones"
+test_results:
+  pass_rate: 0.94
+  test_count: 50
+  previous_pass_rate: 0.87
+supersedes: "chat-system-v1.prompt"
+```
 
-- Progressive token accumulation: As the conversation advances through turns, each user message and assistant response accumulates within the context window. Previous turns are preserved completely.
-- Linear growth pattern: The context usage grows linearly with each turn, with previous turns preserved completely.
-- 200K token capacity: The total available context window (200,000 tokens) represents the maximum capacity for storing conversation history and generating new output from Claude.
-- Input-output flow: Each turn consists of:
-  - Input phase: Contains all previous conversation history plus the current user message
-  - Output phase: Generates a text response that becomes part of a future input
+### What to Version
 
-### Concise is key
+- Full prompt text (not just diff — context matters)
+- Model and parameters used during testing
+- Test results (pass rate, test count)
+- Known limitations or edge cases
+- Dependencies (retrieval sources, tool definitions)
 
-The context window is a public good. Your prompt, command, skill shares the context window with everything else Claude needs to know, including:
+## Prompt Optimization
 
-- The system prompt
-- Conversation history
-- Other commands, skills, hooks, metadata
-- Your actual request
+### Reducing Token Count
 
-**Default assumption**: Claude is already very smart
+| Technique | Savings | Trade-off |
+|-----------|---------|-----------|
+| Remove redundant instructions | Medium | None |
+| Shorten examples | Medium | May reduce output quality |
+| Use abbreviations or codes | Low | May confuse the model |
+| Move shared context to system prompt | High | Depends on architecture |
+| Reduce few-shot examples | High | Quality may drop below minimum |
+| Use shorter variable names | Low | Readability impact |
 
-Only add context Claude doesn't already have. Challenge each piece of information:
+### Optimizing for Latency
 
-- "Does Claude really need this explanation?"
-- "Can I assume Claude knows this?"
-- "Does this paragraph justify its token cost?"
+- Shorter prompts = faster response (especially for input-bound models)
+- Fewer output tokens = faster response
+- Lower max_tokens = faster response
+- Higher temperature may halt earlier (less "thinking")
+- Streaming helps perceived latency but not total processing time
 
-**Good example: Concise** (approximately 50 tokens):
-
-````markdown  theme={null}
-## Extract PDF text
-
-Use pdfplumber for text extraction:
+### Optimizing for Cost
 
 ```python
-import pdfplumber
-
-with pdfplumber.open("file.pdf") as pdf:
-    text = pdf.pages[0].extract_text()
-```
-````
-
-**Bad example: Too verbose** (approximately 150 tokens):
-
-```markdown  theme={null}
-## Extract PDF text
-
-PDF (Portable Document Format) files are a common file format that contains
-text, images, and other content. To extract text from a PDF, you'll need to
-use a library. There are many libraries available for PDF processing, but we
-recommend pdfplumber because it's easy to use and handles most cases well.
-First, you'll need to install it using pip. Then you can use the code below...
+def choose_cheapest_model(task_difficulty: str) -> str:
+    """Route simple tasks to cheaper models."""
+    if task_difficulty == "simple":
+        return "gpt-4o-mini"   # $0.15/$0.60 per 1M tokens
+    elif task_difficulty == "medium":
+        return "gpt-4o-mini"   # Still capable for most tasks
+    else:
+        return "gpt-4o"        # $2.50/$10.00 per 1M tokens
 ```
 
-The concise version assumes Claude knows what PDFs are and how libraries work.
+Note: See `ai-cost-optimization` skill for comprehensive cost strategy.
 
-### Set appropriate degrees of freedom
+## Prompting for Multi-Step Workflows
 
-Match the level of specificity to the task's fragility and variability.
+### Step Separation
 
-**High freedom** (text-based instructions):
+In multi-step pipelines, each step should have its own prompt rather than one combined prompt:
 
-Use when:
-
-- Multiple approaches are valid
-- Decisions depend on context
-- Heuristics guide the approach
-
-Example:
-
-```markdown  theme={null}
-## Code review process
-
-1. Analyze the code structure and organization
-2. Check for potential bugs or edge cases
-3. Suggest improvements for readability and maintainability
-4. Verify adherence to project conventions
+```
+Prompt A: Extract key entities from the user's question
+       ↓ extracted entities
+Prompt B: Search the knowledge base for relevant documents
+       ↓ search results
+Prompt C: Generate answer using search results
+       ↓ answer
+Prompt D: Format answer according to output schema
 ```
 
-**Medium freedom** (pseudocode or scripts with parameters):
+### Context Passing Between Steps
 
-Use when:
-
-- A preferred pattern exists
-- Some variation is acceptable
-- Configuration affects behavior
-
-Example:
-
-````markdown  theme={null}
-## Generate report
-
-Use this template and customize as needed:
+Pass only the necessary information between steps, not the full output:
 
 ```python
-def generate_report(data, format="markdown", include_charts=True):
-    # Process data
-    # Generate output in specified format
-    # Optionally include visualizations
-```
-````
+def multi_step_pipeline(user_input: str) -> dict:
+    step_a = llm.chat(
+        prompt=EXTRACT_ENTITIES,
+        user_input=user_input,
+    )
+    # Pass only the structured entities, not the raw response
+    entities = parse_entities(step_a)
 
-**Low freedom** (specific scripts, few or no parameters):
+    step_b = search_knowledge_base(entities)
+    # Pass only the relevant search results
+    context = summarize_search_results(step_b)
 
-Use when:
-
-- Operations are fragile and error-prone
-- Consistency is critical
-- A specific sequence must be followed
-
-Example:
-
-````markdown  theme={null}
-## Database migration
-
-Run exactly this script:
-
-```bash
-python scripts/migrate.py --verify --backup
+    step_c = llm.chat(
+        prompt=GENERATE_ANSWER,
+        context=context,
+        user_input=user_input,
+    )
+    return format_output(step_c)
 ```
 
-Do not modify the command or add additional flags.
-````
+### State Management
 
-**Analogy**: Think of Claude as a robot exploring a path:
+For agentic workflows, maintain a separate state object that grows across steps rather than appending to the prompt:
 
-- **Narrow bridge with cliffs on both sides**: There's only one safe way forward. Provide specific guardrails and exact instructions (low freedom). Example: database migrations that must run in exact sequence.
-- **Open field with no hazards**: Many paths lead to success. Give general direction and trust Claude to find the best route (high freedom). Example: code reviews where context determines the best approach.
+```python
+class AgentState:
+    def __init__(self):
+        self.history: list[dict] = []
+        self.current_step: str = ""
+        self.intermediate_results: dict = {}
 
-# Persuasion Principles for Agent Communication
+    def add_step(self, step_name: str, result: dict):
+        self.history.append({"step": step_name, "result": result})
+        self.intermediate_results[step_name] = result
+        self.current_step = step_name
 
-Usefull for writing prompts, including but not limited to: commands, hooks, skills for Claude Code, or prompts for sub agents or any other LLM interaction.
-
-## Overview
-
-LLMs respond to the same persuasion principles as humans. Understanding this psychology helps you design more effective skills - not to manipulate, but to ensure critical practices are followed even under pressure.
-
-**Research foundation:** Meincke et al. (2025) tested 7 persuasion principles with N=28,000 AI conversations. Persuasion techniques more than doubled compliance rates (33% → 72%, p < .001).
-
-## The Seven Principles
-
-### 1. Authority
-
-**What it is:** Deference to expertise, credentials, or official sources.
-
-**How it works in prompts:**
-
-- Imperative language: "YOU MUST", "Never", "Always"
-- Non-negotiable framing: "No exceptions"
-- Eliminates decision fatigue and rationalization
-
-**When to use:**
-
-- Discipline-enforcing skills (TDD, verification requirements)
-- Safety-critical practices
-- Established best practices
-
-**Example:**
-
-```markdown
-✅ Write code before test? Delete it. Start over. No exceptions.
-❌ Consider writing tests first when feasible.
+    def build_prompt_context(self, max_turns: int = 5) -> str:
+        recent = self.history[-max_turns:]
+        return "\n".join(
+            f"Step {s['step']}: {json.dumps(s['result'])}"
+            for s in recent
+        )
 ```
 
-### 2. Commitment
+## Anti-Patterns
 
-**What it is:** Consistency with prior actions, statements, or public declarations.
+| Anti-Pattern | Problem | Fix |
+|---|---|---|
+| Prompt as code comment | Prompt changes require code deployment | Externalize prompts to versioned files |
+| Single prompt for all tasks | One prompt cannot optimize for multiple tasks | Create task-specific prompts |
+| No prompt testing | Cannot measure improvement or regression | Add systematic prompt test suite |
+| Over-fitting to one model | Prompt breaks on model update or provider switch | Test across 2+ models; document differences |
+| Ignoring output length | Model writes essays for yes/no questions | Set explicit max_tokens and format constraints |
+| Putting user input first | Model ignores system instructions after seeing user content | Always place system instructions before user input |
+| Repeating instructions | Context waste without quality gain | Say it once, clearly |
+| No fallback behavior | Model failure leaves user with error or silence | Define fallback response for edge cases |
+| Temperature too high for structured output | Format compliance decreases | Use temperature=0 for structured output tasks |
 
-**How it works in prompts:**
+## Testing a Prompt Engineering System
 
-- Require announcements: "Announce skill usage"
-- Force explicit choices: "Choose A, B, or C"
-- Use tracking: TodoWrite for checklists
+### Unit Tests
 
-**When to use:**
+```python
+def test_prompt_renders_all_variables():
+    manager = PromptManager(prompts_dir="tests/fixtures/prompts")
+    rendered = manager.render("test_prompt", language="Python", code="x = 1")
+    assert "{{ language }}" not in rendered
+    assert "{{ code }}" not in rendered
+    assert "Python" in rendered
 
-- Ensuring skills are actually followed
-- Multi-step processes
-- Accountability mechanisms
+def test_prompt_with_empty_variable_does_not_crash():
+    manager = PromptManager(prompts_dir="tests/fixtures/prompts")
+    rendered = manager.render("test_prompt", language="", code="")
+    assert rendered is not None
 
-**Example:**
-
-```markdown
-✅ When you find a skill, you MUST announce: "I'm using [Skill Name]"
-❌ Consider letting your partner know which skill you're using.
+def test_unknown_prompt_raises_error():
+    manager = PromptManager(prompts_dir="tests/fixtures/prompts")
+    with pytest.raises(ValueError, match="Unknown prompt"):
+        manager.render("nonexistent")
 ```
 
-### 3. Scarcity
+### Integration Tests
 
-**What it is:** Urgency from time limits or limited availability.
+```python
+@pytest.mark.slow
+def test_prompt_produces_valid_output():
+    runner = PromptTestRunner()
+    prompt = "Summarize the following in one sentence: {input}"
+    result = runner.run_test(prompt, PromptTestCase(
+        name="short_summary",
+        input="The quick brown fox jumps over the lazy dog.",
+        validator=lambda output, _: len(output.split()) <= 20,
+        expected=None,
+    ))
+    assert result.passed
 
-**How it works in prompts:**
-
-- Time-bound requirements: "Before proceeding"
-- Sequential dependencies: "Immediately after X"
-- Prevents procrastination
-
-**When to use:**
-
-- Immediate verification requirements
-- Time-sensitive workflows
-- Preventing "I'll do it later"
-
-**Example:**
-
-```markdown
-✅ After completing a task, IMMEDIATELY request code review before proceeding.
-❌ You can review code when convenient.
+def test_prompt_test_suite_counts():
+    runner = PromptTestRunner()
+    suite = [
+        PromptTestCase(name="case1", input="a", validator=lambda o, e: True, expected=None),
+        PromptTestCase(name="case2", input="b", validator=lambda o, e: False, expected=None),
+    ]
+    summary = runner.run_suite("Process: {input}", suite)
+    assert summary.total == 2
+    assert summary.passed == 1
+    assert summary.failed == 1
+    assert summary.pass_rate == 0.5
 ```
 
-### 4. Social Proof
+### Regression Tests
 
-**What it is:** Conformity to what others do or what's considered normal.
+- [ ] Every prompt change includes a test run against the previous golden outputs
+- [ ] Prompt regression is detected before deployment
+- [ ] Test suite covers all supported models (if multi-model)
+- [ ] Output format changes are detected (token count, structure, refusal patterns)
 
-**How it works in prompts:**
+## Completion Criteria
 
-- Universal patterns: "Every time", "Always"
-- Failure modes: "X without Y = failure"
-- Establishes norms
+Prompt engineering work is complete only when:
 
-**When to use:**
-
-- Documenting universal practices
-- Warning about common failures
-- Reinforcing standards
-
-**Example:**
-
-```markdown
-✅ Checklists without TodoWrite tracking = steps get skipped. Every time.
-❌ Some people find TodoWrite helpful for checklists.
-```
-
-### 5. Unity
-
-**What it is:** Shared identity, "we-ness", in-group belonging.
-
-**How it works in prompts:**
-
-- Collaborative language: "our codebase", "we're colleagues"
-- Shared goals: "we both want quality"
-
-**When to use:**
-
-- Collaborative workflows
-- Establishing team culture
-- Non-hierarchical practices
-
-**Example:**
-
-```markdown
-✅ We're colleagues working together. I need your honest technical judgment.
-❌ You should probably tell me if I'm wrong.
-```
-
-### 6. Reciprocity
-
-**What it is:** Obligation to return benefits received.
-
-**How it works:**
-
-- Use sparingly - can feel manipulative
-- Rarely needed in prompts
-
-**When to avoid:**
-
-- Almost always (other principles more effective)
-
-### 7. Liking
-
-**What it is:** Preference for cooperating with those we like.
-
-**How it works:**
-
-- **DON'T USE for compliance**
-- Conflicts with honest feedback culture
-- Creates sycophancy
-
-**When to avoid:**
-
-- Always for discipline enforcement
-
-## Principle Combinations by Prompt Type
-
-| Prompt Type | Use | Avoid |
-|------------|-----|-------|
-| Discipline-enforcing | Authority + Commitment + Social Proof | Liking, Reciprocity |
-| Guidance/technique | Moderate Authority + Unity | Heavy authority |
-| Collaborative | Unity + Commitment | Authority, Liking |
-| Reference | Clarity only | All persuasion |
-
-## Why This Works: The Psychology
-
-**Bright-line rules reduce rationalization:**
-
-- "YOU MUST" removes decision fatigue
-- Absolute language eliminates "is this an exception?" questions
-- Explicit anti-rationalization counters close specific loopholes
-
-**Implementation intentions create automatic behavior:**
-
-- Clear triggers + required actions = automatic execution
-- "When X, do Y" more effective than "generally do Y"
-- Reduces cognitive load on compliance
-
-**LLMs are parahuman:**
-
-- Trained on human text containing these patterns
-- Authority language precedes compliance in training data
-- Commitment sequences (statement → action) frequently modeled
-- Social proof patterns (everyone does X) establish norms
-
-## Ethical Use
-
-**Legitimate:**
-
-- Ensuring critical practices are followed
-- Creating effective documentation
-- Preventing predictable failures
-
-**Illegitimate:**
-
-- Manipulating for personal gain
-- Creating false urgency
-- Guilt-based compliance
-
-**The test:** Would this technique serve the user's genuine interests if they fully understood it?
-
-## Quick Reference
-
-When designing a prompt, ask:
-
-1. **What type is it?** (Discipline vs. guidance vs. reference)
-2. **What behavior am I trying to change?**
-3. **Which principle(s) apply?** (Usually authority + commitment for discipline)
-4. **Am I combining too many?** (Don't use all seven)
-5. **Is this ethical?** (Serves user's genuine interests?)
+- [ ] the prompting technique is selected based on task requirements, not preference
+- [ ] the system prompt defines role, task, constraints, and output format explicitly
+- [ ] few-shot examples (if used) are correct, consistent, and representative
+- [ ] prompts are stored in versioned files, not code string literals
+- [ ] a test suite exists with happy path, edge case, and regression tests
+- [ ] prompt quality metrics (consistency, format compliance, accuracy) are measured
+- [ ] the prompt has been tested with at least one cheap/fast model
+- [ ] context window budget is tracked and headroom is maintained
+- [ ] user input is injected safely with delimiters
+- [ ] a rollback plan exists for prompt regressions
+- [ ] output length is constrained appropriately for the task
+- [ ] temperature is set appropriately (0 for structured, higher for creative)

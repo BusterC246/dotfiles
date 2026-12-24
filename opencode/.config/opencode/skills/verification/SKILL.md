@@ -6,20 +6,19 @@ compatibility: opencode
 metadata:
   audience: all
   workflow: verification
-  opencode/slash: "true"
   opencode/autoinvoke: "false"
 ---
 
 # Verification Skill
 
-Gate-based verification for code changes. Performs post-implementation gate review: code quality, security, context completeness, and testing. Passes only on a clean QA matrix plus APPROVE.
+Gate-based verification for code changes. Performs post-implementation gate review: code quality, security, context completeness, and testing. Use the following checklist for review.
 
 ## Invocation
 
 ```
-skill(name="verification", operation="review", scope="<file|module|project>")
+{"id": "verification"}
 ```
-or `/verify <scope>`
+or mention `@verification`
 
 ## Verification Gates
 
@@ -50,43 +49,12 @@ All gates must pass before marking work complete:
 - [ ] Manual verification on real surface
 
 ### Gate 5: Approval
-- [ ] `@momus` QA gate reviewer signs off (APPROVE)
+- [ ] `@oracle` QA gate reviewer signs off (APPROVE)
 
-## Operations
+## Decision
 
-### review
-Run full QA gate review:
-```
-skill(name="verification", operation="review", scope="<file|module|project>")
-```
-
-### approve
-Mark all gates as passed:
-```
-skill(name="verification", operation="approve", reason="<justification>")
-```
-
-### reject
-Mark gates as failed:
-```
-skill(name="verification", operation="reject", reason="<failure reasons>")
-```
-
-## Output
-
-QA matrix with gate statuses:
-```
-Gate 1 (Code Quality):  PASS/FAIL
-Gate 2 (Security):      PASS/FAIL
-Gate 3 (Context):       PASS/FAIL
-Gate 4 (Testing):       PASS/FAIL
-Gate 5 (Approval):      PASS/FAIL
-Overall:                APPROVED/REJECTED
-```
-
-## Integration
-
-- `@momus` — primary QA gate reviewer (read-only, APPROVE/REJECT)
-- `@oracle` — architecture and security review
-- `@hephaestus` / `@atlas` — implementation agents being reviewed
-- Used after every implementation step in ultrawork loop
+Loading this skill does not run tests or record an approval. Inspect the actual
+changes and cite evidence for each applicable gate. Mark unavailable checks as
+NOT RUN and explain why. Only report Oracle approval when explicitly received;
+Oracle reports its own verdict without requesting another review. Report
+blocking findings first with file locations and a concrete fix.

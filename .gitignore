@@ -15,6 +15,13 @@ lazy-lock.json
 .wget-hsts
 .lesshst
 .histfile
+*.shada
+*.shada.tmp.*
+**/micro/buffers/history
+**/micro/backups/
+
+# Optional Hyprland modules contain host-specific settings.
+/hyprland/.config/hypr/*_local.lua
 
 *.swp
 *.swo
@@ -43,11 +50,24 @@ dist/
 build/
 
 .env
+.env.*
+!.env.example
+.netrc
+.npmrc
+.aws/
+.gnupg/
+.ssh/
+**/gh/hosts.yml
+id_ed25519*
+id_rsa*
+id_ecdsa*
+id_dsa*
 *.pem
 *.key
 authorized_keys
 
 # Opencode machine-specific runtime state (not synced via stow)
+opencode/.config/opencode/.local/
 opencode/.config/opencode/service.json
 opencode/.config/opencode/cli.json
 opencode/.config/opencode/tui.json

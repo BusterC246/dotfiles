@@ -1,6 +1,6 @@
 ---
 name: network-tools
-description: Linux network tools and diagnostics
+description: Diagnose Linux connectivity, routing, DNS and listening sockets with local network utilities.
 version: 1.0.0
 author: terminal-skills
 tags: [linux, network, diagnosis, netstat, ss, curl]

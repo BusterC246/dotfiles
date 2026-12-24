@@ -1,24 +1,24 @@
 ---
 name: rust-symbol-analyzer
-description: "Analyze Rust project structure using LSP symbols. Triggers on: /symbols, project structure, list structs, list traits, list functions, 符号分析, 项目结构, 列出所有, 有哪些struct"
-argument-hint: "[file.rs] [--type struct|trait|fn|mod]"
-allowed-tools: ["LSP", "Read", "Glob"]
+description: "Analyze Rust project structure: modules, types, functions"
 ---
 
 # Rust Symbol Analyzer
 
 Analyze project structure by examining symbols across your Rust codebase.
 
+Use the examples as requests, not shell commands. OpenCode v2 does not provide native LSP tools. Treat LSP operations below as conceptual examples only. Use project search, inspect definitions and callers, and check available compiler or test results. Flag ambiguous matches, macros and dynamic dispatch rather than claiming complete coverage. Do not install tools or edit files for a read-only query.
+
 ## Usage
 
 ```
-/rust-symbol-analyzer [file.rs] [--type struct|trait|fn|mod]
+@rust-symbol-analyzer [file.rs] [--type struct|trait|fn|mod]
 ```
 
 **Examples:**
-- `/rust-symbol-analyzer` - Analyze entire project
-- `/rust-symbol-analyzer src/lib.rs` - Analyze single file
-- `/rust-symbol-analyzer --type trait` - List all traits in project
+- `@rust-symbol-analyzer` - Analyze entire project
+- `@rust-symbol-analyzer src/lib.rs` - Analyze single file
+- `@rust-symbol-analyzer --type trait` - List all traits in project
 
 ## LSP Operations
 

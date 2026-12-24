@@ -11,7 +11,6 @@ metadata:
   role: expert
   scope: review
   output-format: report
-  related-skills: architecture-designer, code-reviewer, feature-forge
 ---
 
 # The Fool

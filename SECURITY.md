@@ -1,9 +1,9 @@
-name: Security Policy
-description: |
-  Guidelines for reporting security vulnerabilities.
+# Security policy
 
-  This project manages personal configuration files (dotfiles) for a single user's desktop environment. It does not handle user data, authentication, or network services beyond what the underlying applications (Hyprland, Neovim, etc.) already do.
+Report suspected leaks or unsafe defaults privately to the repository owner.
+Use GitHub's private vulnerability reporting option if enabled. Include the
+affected path, revision and a redacted description, never the secret itself.
 
-  If you find something that seems unsafe — for example, a secret accidentally committed, or a config that exposes your system — please open an issue or contact the repository owner directly.
-
-  Do not paste secrets, passwords, API keys, or other credentials in any issue or pull request.
+If you published a credential, revoke or rotate it immediately. Removing a
+file from the current branch does not remove earlier copies. Follow
+[GitHub's sensitive data removal guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).

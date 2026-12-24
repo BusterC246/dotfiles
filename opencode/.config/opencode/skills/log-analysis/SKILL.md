@@ -1,6 +1,6 @@
 ---
 name: log-analysis
-description: 日志分析与处理
+description: "Log analysis and processing: view, aggregate, and diagnose system and application logs using tail, grep, awk, journalctl, and log aggregation tools."
 version: 1.0.0
 author: terminal-skills
 tags: [server, log, analysis, grep, awk, monitoring]

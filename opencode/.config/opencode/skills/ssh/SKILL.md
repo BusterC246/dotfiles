@@ -1,6 +1,6 @@
 ---
 name: ssh
-description: SSH 管理与安全
+description: "SSH management and security: connect to hosts, manage keys, configure port forwarding, ProxyJump, and harden sshd."
 version: 1.0.0
 author: terminal-skills
 tags: [server, ssh, security, key, tunnel]

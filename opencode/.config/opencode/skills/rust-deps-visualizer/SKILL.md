@@ -1,18 +1,18 @@
 ---
 name: rust-deps-visualizer
-description: "Visualize Rust project dependencies as ASCII art. Triggers on: /deps-viz, dependency graph, show dependencies, visualize deps, 依赖图, 依赖可视化, 显示依赖"
-argument-hint: "[--depth N] [--features]"
-allowed-tools: ["Bash", "Read", "Glob"]
+description: "Show Rust project dependencies from Cargo metadata"
 ---
 
 # Rust Dependencies Visualizer
 
 Generate ASCII art visualizations of your Rust project's dependency tree.
 
+Use the examples as requests, not shell commands.
+
 ## Usage
 
 ```
-/rust-deps-visualizer [--depth N] [--features]
+@rust-deps-visualizer [--depth N] [--features]
 ```
 
 **Options:**

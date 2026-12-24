@@ -1,6 +1,6 @@
 ---
 name: shell-scripting
-description: Bash Shell 脚本编写
+description: "Bash shell scripting: write, debug, and review bash scripts using bash, set -euo pipefail, functions, loops, and shellcheck."
 version: 1.0.0
 author: terminal-skills
 tags: [linux, bash, shell, scripting, automation]

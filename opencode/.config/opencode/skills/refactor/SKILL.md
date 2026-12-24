@@ -1,68 +1,25 @@
 ---
 name: refactor
-description: Intelligent refactoring with LSP, AST-grep, architecture analysis, and TDD verification.
+description: Refactor within an agreed scope and check callers, behavior and tests.
 license: MIT
 compatibility: opencode
 metadata:
-  audience: hephaestus
+  audience: fixer
   workflow: refactor
-  opencode/slash: "true"
   opencode/autoinvoke: "false"
 ---
 
 # Refactor Skill
 
-Intelligent refactoring with LSP-powered rename/navigation, AST-grep pattern matching, architecture analysis, and TDD verification.
+Use the target and scope given by the user or Orchestrator. Preserve behavior
+and interfaces by default. Change an interface only when authorized and when
+its callers can be updated in scope.
 
-## Invocation
-
-```
-skill(name="refactor", target="<path>", scope="<file|module|project>", strategy="<safe|aggressive>")
-```
-or `/refactor <target> [--scope=<...>] [--strategy=<...>]`
-
-## Workflow
-
-### Phase 1: Analysis
-1. Read all target files before making changes
-2. LSP analysis: `lsp_goto_definition`, `lsp_find_references`, `lsp_symbols`, `lsp_diagnostics`
-3. AST-grep: structural pattern matching to find similar patterns across codebase
-4. Architecture review: consult `@metis` for impact analysis
-
-### Phase 2: Plan
-- Create refactor plan with file-by-file changes
-- Identify all callers/dependents needing updates
-- Define tests that must pass before and after
-
-### Phase 3: Execute (Hash-Anchored Edits)
-- Read each file before editing (never overwrite unread files)
-- Apply edits validating content hashes
-- Reject stale hash edits if file changed since read
-
-### Phase 4: TDD Verify
-- Run existing tests (must pass before)
-- Make changes
-- Run tests again (must pass after)
-- `@momus` QA gate review before marking complete
-
-## Strategies
-
-- **safe**: Minimal changes, preserve behavior exactly
-- **aggressive**: Broader refactoring, may change interfaces
-
-## Output
-
-Refactor summary:
-```
-Files changed: <list>
-Tests before: <pass/fail>
-Tests after: <pass/fail>
-QA Gate: <APPROVE/REJECT>
-```
-
-## Integration
-
-- `@hephaestus` — primary refactoring agent
-- `@metis` — architecture consultation
-- `@oracle` — debugging during refactor
-- `@momus` — QA gate approval
+1. Inspect the target and callers. Search with grep or `ast_grep_search` where
+   supported. Flag unresolved references rather than assuming coverage.
+2. Run focused baseline tests. Add coverage for untested behavior before edits.
+3. Re-read changed files before patching. Preview bulk replacements with
+   `ast_grep_replace` in dry-run mode and check the target list.
+4. Review the diff and run regression tests and available type checks. Report
+   changed files, baseline failures, results and unresolved risks to the
+   Orchestrator for independent Oracle review. Do not claim approval yourself.

@@ -11,7 +11,6 @@ metadata:
   role: specialist
   scope: implementation
   output-format: code
-  related-skills: fastapi-expert, typescript-pro, security-reviewer, devops-engineer
 ---
 
 # MCP Developer

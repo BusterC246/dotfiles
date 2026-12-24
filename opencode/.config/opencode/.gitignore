@@ -1,0 +1,16 @@
+# Keep these rules with the config if it becomes a standalone repository.
+/.local/
+/service.json
+/cli.json
+/auth.json
+/.netrc
+/credentials*
+/.env
+/.env.*
+*.pem
+*.key
+/.omo/
+/logs/
+*.write-lock
+/node_modules/
+/handoff-*.md

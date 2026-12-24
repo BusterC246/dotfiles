@@ -99,12 +99,13 @@ if [ "$COMMAND" = "check" ]; then
 
   for DIR in $PKGS; do
     echo "Would stow: $DIR"
-    stow --simulate --target="$HOME" --ignore="$STOW_IGNORE" "$DIR" 2>&1 || true
+    if ! stow --simulate --target="$HOME" --ignore="$STOW_IGNORE" "$DIR"; then
+      echo "sync: check failed for $DIR" >&2
+      exit 1
+    fi
   done
   exit 0
 fi
-
-git config core.hooksPath .githooks
 
 for DIR in $PKGS; do
   echo "Stowing $DIR..."
@@ -117,4 +118,4 @@ for DIR in $PKGS; do
   fi
 done
 
-echo "Done. Git hooks path set to .githooks"
+echo "Done."

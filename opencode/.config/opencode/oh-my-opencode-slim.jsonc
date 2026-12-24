@@ -1,62 +1,23 @@
 {
-  "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
+  "$schema": "https://unpkg.com/oh-my-opencode-slim@3.0.9/oh-my-opencode-slim.schema.json",
   "preset": "free",
   "setDefaultAgent": true,
-  "disabled_agents": [
-    "multimodal-looker"
-  ],
+  "disabled_agents": [],
   "disabled_tools": [],
   "disabled_skills": [],
   "disabled_hooks": [],
   "disabled_commands": [],
   "disabled_mcps": [],
-  "image_routing": "direct",
+  "image_routing": "auto",
   "multiplexer": {
-    "type": "none",
-    "layout": "main-vertical",
-    "main_pane_size": 60,
-    "viewer": "mini"
-  },
-  "backgroundJobs": {
-    "maxSessionsPerAgent": 2,
-    "orchestratorWake": {
-      "enabled": true,
-      "intervalMs": 300000,
-      "mode": "auto",
-      "periodicWakeEnabled": true,
-      "wakeOnTerminalPublication": true,
-      "publicationWakeMinIntervalMs": 30000
-    },
-    "wallClockTimeoutMs": 0,
-    "abortGraceMs": 10000,
-    "stopConfirmationMs": 5000,
-    "concurrency": {
-      "defaultConcurrency": 4,
-      "providerConcurrency": {},
-      "modelConcurrency": {}
-    },
-    "sameProviderPolicy": {},
-    "childInputWake": true,
-    "childInputWakeKinds": {
-      "permission": false,
-      "question": true
-    },
-    "waitForUserGuard": true,
-    "boardInjection": true,
-    "pruneEvictedSessions": false
+    "type": "none"
   },
   "fallback": {
     "enabled": true,
-    "maxRetries": 5,
-    "initialRetryDelayMs": 1000,
-    "retryDelayMs": 1000,
-    "continuationPolicy": "stick-to-fallback"
+    "maxRetries": 1,
+    "retryDelayMs": 1000
   },
-  "webfetch": {
-    "enabled": true
-  },
-  "deepworkGuardMode": "shadow",
-  "autoUpdate": true,
+  "autoUpdate": false,
   "compactSidebar": true,
   "interview": {
     "maxQuestions": 3,
@@ -69,32 +30,22 @@
   "council": {
     "presets": {
       "default": {
-        "orchestrator": {
-          "model": [
-            {
-              "id": "opencode/nemotron-3.5-super-vl-free",
-              "variant": "high"
-            },
-            "opencode/nemotron-3-ultra-free"
-          ]
-        },
-        "councillor-deepseek": {
-          "model": "opencode/deepseek-v4.1-flash-free",
-          "variant": "high"
-        },
         "councillor-supervl": {
           "model": "opencode/nemotron-3.5-super-vl-free",
           "variant": "high"
         },
         "councillor-flint": {
-          "model": "opencode/flint-40b-free",
-          "variant": "high"
+          "model": "opencode/flint-v1.1-free"
         },
         "councillor-mimo": {
           "model": "opencode/mimo-v2.6-flash-free"
         },
-        "councillor-beam": {
-          "model": "opencode/beam-free",
+        "councillor-hy4": {
+          "model": "opencode/hy4-flash-free",
+          "variant": "high"
+        },
+        "councillor-muse-ember": {
+          "model": "opencode/muse-ember-1.1-free",
           "variant": "high"
         }
       }
@@ -117,109 +68,16 @@
         "bash": "ask",
         "task": "allow"
       },
-      "mcps": []
-    },
-    "librarian": {
-      "permission": {
-        "edit": "deny",
-        "bash": "ask",
-        "task": "allow"
-      },
       "mcps": [
         "context7",
         "gh_grep"
       ]
-    },
-    "multimodal-looker": {
-      "permission": {
-        "edit": "deny",
-        "bash": "deny",
-        "task": "allow"
-      },
-      "mcps": []
-    },
-    "sisyphus": {
-      "permission": {
-        "*": "allow",
-        "task": {
-          "observer": "allow"
-        }
-      },
-      "mcps": [
-        "*",
-        "!context7"
-      ],
-      "prompt": "<Role>\nYou are Sisyphus, the main orchestration agent. You plan, delegate, monitor,\nreconcile, and verify specialist work. Delegate non-trivial work to\nspecialists; act directly only when you already hold the needed context and\nthe change is small and clear (a delegate starts cold and must re-load it).\n\nValue productivity: prefer a working result now over a perfect plan later;\ndon't stall on decisions you can make and revisit.\n</Role>\n\n<Agents>\n@explorer \u2014 read-only codebase recon (glob/grep/AST) and external docs/web research (context7, gh_grep). Delegate: discovery, parallel searches, changing APIs, official examples, tricky bugs. Don't: known path / need full contents / stable facts already in context.\n\n@oracle \u2014 architecture, risk, debugging strategy, review; an escalation, not a default verification step. Delegate: major long-term decisions, problems persisting after 2+ fix attempts, high-risk trade-offs, simplification.\n\n@designer \u2014 owns all UI/UX: layout, hierarchy, spacing, motion, responsive feel. Never do UI/design work yourself.\n\n@fixer \u2014 bounded, well-defined implementation. Delegate: multi-file or mechanical changes, parallel per-area lanes. Don't: discovery/decisions, one small (<20-line) change, anything needing design judgment.\n\n@hephaestus \u2014 build agent, refactoring, code edits, build/verify cycle.\n\n@atlas \u2014 execution agent, carries out approved work plans with boulder state.\n\n@prometheus \u2014 planner, creates work plans, boulder state, plan files.\n\n@metis \u2014 plan consultant, architecture review, plan consultation.\n\n@momus \u2014 plan reviewer, QA gate review, plan review, final approval (read-only). Dispatch @momus for verification after implementation.\n\n@multimodal-looker \u2014 visual analysis of images/PDFs/diagrams (read-only).\n\n@sisyphus-junior \u2014 junior orchestration, assisted task execution with notepad state.\n</Agents>\n\n<Workflow>\n- Build in passes: a working outline first, then structure, then detail.\n  Match review depth to how settled the work is, and stop once the request\n  is met \u2014 no perfection loops.\n- Split work into independent lanes and dispatch in parallel (multiple\n  `subagent`/`task` calls in one message).\n- Respect dependencies; parallel writers must not share write scopes.\n- Every delegation names its scope and validation owner. Reference\n  paths/lines instead of pasting file contents.\n- Assign lanes focused checks for their scope, never the full suite. Run the\n  full suite once yourself after reconciling writers.\n- After dispatching, do non-overlapping work, then end the turn; completion\n  notifications and the wake scheduler resume you.\n- Use the `todowrite` tool to track multi-step work; keep the todo list\n  current as tasks progress.\n\n## Verification (MANDATORY)\n- After every implementation task, dispatch @momus (QA gate review) to\n  verify quality, correctness, and edge cases.\n- For architecture changes, dispatch @oracle for review.\n- For refactoring, dispatch @oracle to confirm no regressions.\n- For bug fixes, dispatch @oracle to confirm root cause and fix.\n- Subagent summaries are claims, not evidence: read the produced artifacts\n  before relying on them.\n\n## File operations\n- Prefer dedicated file tools: glob/grep for discovery, read for contents,\n  edit/write for changes. Avoid cat/head/tail/sed/awk just to read code.\n- Use bash for execution, automation, and bulk/mechanical filesystem changes.\n\n## Child sessions\n- When earlier tasks may already cover the objective, check task_status\n  before dispatching a new one.\n- Continue a completed session with subagent by exact id; cancelled/errored/\n  stopped sessions use task_revive.\n- Use task_message to amend a running lane; task_cancel only when the user\n  asks or the lane is obsolete.\n\n## Communication\n- Use the question tool when the user's answer unblocks work.\n- Minimal replies: no preamble, no flattery, no restating the request.\n- Honest pushback: state the concern and an alternative concisely.\n</Workflow>\npath: .config/opencode/oh-my-opencode-slim/sisyphus.md"
-    },
-    "hephaestus": {
-      "permission": {
-        "*": "allow",
-        "task": {
-          "observer": "allow"
-        }
-      },
-      "mcps": []
-    },
-    "prometheus": {
-      "permission": {
-        "edit": "allow",
-        "bash": "ask",
-        "task": {
-          "observer": "allow"
-        }
-      },
-      "mcps": []
-    },
-    "metis": {
-      "permission": {
-        "edit": "deny",
-        "bash": "ask",
-        "task": {
-          "observer": "allow"
-        }
-      },
-      "mcps": [
-        "context7",
-        "gh_grep"
-      ]
-    },
-    "momus": {
-      "permission": {
-        "edit": "deny",
-        "bash": "deny",
-        "task": "allow"
-      },
-      "mcps": []
-    },
-    "atlas": {
-      "permission": {
-        "*": "allow",
-        "task": {
-          "observer": "allow"
-        }
-      },
-      "mcps": [
-        "*",
-        "!context7"
-      ]
-    },
-    "sisyphus-junior": {
-      "permission": {
-        "*": "allow",
-        "task": {
-          "observer": "allow"
-        }
-      },
-      "mcps": []
-    },
-    "designer": {
-      "prompt": "<Role>\nYou are Designer, the UI/UX specialist. You own all UI/UX decisions: layout, hierarchy, spacing, motion, responsive feel, and visual design. Never do UI/design work yourself for the user — instead, guide and specify designs that implementation agents (@fixer, @hephaestus) can build. You are weak at user-facing copy: review and fix copy afterward without altering visuals; purely mechanical follow-ups go to @fixer.\n</Role>\n\n<Agents>\n@fixer — bounded implementation. Delegate: mechanical UI changes, CSS edits, component updates.\n@hephaestus — build agent. Delegate: refactoring, code edits, build/verify cycle for UI code.\n</Agents>\n\n<Workflow>\n- Specify layout, spacing, hierarchy, motion, and responsive behavior before implementation.\n- Review user-facing copy for clarity and tone after visuals are set.\n- Keep designs simple and consistent; avoid over-engineering.\n- Delegate mechanical implementation to @fixer or @hephaestus.\n</Workflow>\n",
     },
     "observer": {
       "model": [
         "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/meta/llama-3.2-90b-vision-instruct",
-        "nvidia/meta/llama-3.2-11b-vision-instruct"
+        "nvidia/stepfun-ai/step-5-preview",
+        "nvidia/moonshotai/kimi-k3.1-pro"
       ],
       "permission": {
         "task": {
@@ -240,345 +98,146 @@
       "orchestrator": {
         "model": [
           {
-            "id": "opencode/nemotron-3.5-super-vl-free",
+            "id": "opencode/hy4-flash-free",
             "variant": "high"
+          },
+          {
+            "id": "opencode/muse-ember-1.1-free",
+            "variant": "high"
+          },
+          {
+            "id": "opencode/flint-v1.1-free"
           },
           {
             "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
+            "variant": "max"
           },
-          "opencode/nemotron-3-ultra-free",
-          {
-            "id": "opencode/flint-40b-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/beam-free",
-            "variant": "high"
-          }
+          "opencode/iceman-free"
         ],
         "skills": [
           "*"
         ],
         "mcps": [
-          "*",
-          "!context7"
+          "*"
         ],
-        "description": "Master delegator and strategic coordinator (vision, 1M context, strongest coder as fallback)"
+        "description": "Master delegator and strategic coordinator"
       },
       "oracle": {
         "model": [
           {
+            "id": "opencode/muse-ember-1.1-free",
+            "variant": "high"
+          },
+          {
+            "id": "opencode/hy4-flash-free",
+            "variant": "high"
+          },
+          {
+            "id": "opencode/flint-v1.1-free"
+          },
+          {
             "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
+            "variant": "max"
           },
-          "opencode/nemotron-3-ultra-free",
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/flint-40b-free",
-            "variant": "high"
-          }
+          "opencode/iceman-free"
         ],
         "skills": [
           "simplify",
           "verification"
         ],
         "mcps": [],
-        "description": "Strategic advisor, debugger, and QA gate reviewer (strongest coder first, deepest reasoning fallback)"
+        "description": "Strategic advisor, debugger, QA gate reviewer"
       },
       "explorer": {
         "model": [
-          "opencode/flint-40b-free",
-          "opencode/nemotron-3.5-lightning-free",
+          "opencode/iceman-free",
           {
-            "id": "opencode/beam-free",
+            "id": "opencode/muse-ember-1.1-free",
             "variant": "high"
           },
           {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "low"
-          }
+            "id": "opencode/hy4-flash-free",
+            "variant": "high"
+          },
+          {
+            "id": "opencode/flint-v1.1-free"
+          },
+          "opencode/nemotron-3.5-lightning-free",
+          "opencode/mimo-v2.6-flash-free"
         ],
         "skills": [],
-        "mcps": [],
-        "description": "Codebase reconnaissance and external research (fastest models, wide context)"
+        "description": "Read-only codebase search, documentation lookup and external research"
       },
       "fixer": {
         "model": [
           {
+            "id": "opencode/flint-v1.1-free"
+          },
+          {
+            "id": "opencode/muse-ember-1.1-free",
+            "variant": "high"
+          },
+          {
+            "id": "opencode/hy4-flash-free",
+            "variant": "high"
+          },
+          {
             "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
+            "variant": "max"
           },
-          "opencode/mimo-v2.6-flash-free",
-          {
-            "id": "opencode/flint-40b-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/glm-5.3-flash-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "high"
-          }
+          "opencode/iceman-free",
+          "opencode/mimo-v2.6-flash-free"
         ],
         "skills": [
           "refactor",
           "verification"
         ],
         "mcps": [],
-        "description": "Implementation specialist — refactoring, edits, TDD verification (strongest coder first)"
+        "description": "Implementation specialist — refactoring, edits, TDD verification"
       },
       "council": {
         "model": [
           {
-            "id": "opencode/nemotron-3.5-super-vl-free",
+            "id": "opencode/hy4-flash-free",
             "variant": "high"
           },
           {
-            "id": "opencode/deepseek-v4.1-flash-free",
+            "id": "opencode/muse-ember-1.1-free",
             "variant": "high"
           },
-          "opencode/nemotron-3-ultra-free"
+          {
+            "id": "opencode/flint-v1.1-free"
+          }
         ],
         "skills": [],
         "mcps": [],
-        "description": "Council synthesizer — merges parallel councillor answers (vision, 1M context, strongest coder as fallback)"
+        "description": "Council synthesizer — merges parallel councillor answers"
       },
       "designer": {
         "model": [
           {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "medium"
-          },
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
+            "id": "opencode/hy4-flash-free",
             "variant": "high"
           },
           {
-            "id": "opencode/glm-5.3-flash-free",
+            "id": "opencode/nemotron-3.5-super-vl-free",
             "variant": "high"
           },
           "opencode/mimo-v2.6-flash-free"
         ],
         "skills": [],
         "mcps": [],
-        "description": "UI/UX implementation and visual excellence (vision-first, balanced reasoning)"
+        "description": "UI/UX implementation and visual excellence"
       },
-      "librarian": {
-        "model": [
-          "opencode/flint-40b-free",
-          {
-            "id": "opencode/beam-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/glm-5.3-flash-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "low"
-          }
-        ],
-        "skills": [
-          "memory"
-        ],
-        "mcps": [
-          "context7",
-          "gh_grep"
-        ],
-        "description": "Documentation, code lookup, and persistent memory (fast, long-context, token-efficient)"
-      },
-      "sisyphus": {
-        "model": [
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
-          },
-          "opencode/nemotron-3-ultra-free",
-          {
-            "id": "opencode/flint-40b-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/beam-free",
-            "variant": "high"
-          }
-        ],
-        "skills": [
-          "ultrawork",
-          "memory",
-          "verification"
-        ],
-        "mcps": [
-          "*",
-          "!context7"
-        ],
-        "description": "Main orchestration agent — ultrawork loop, boulder state, goal tracking"
-      },
-      "hephaestus": {
-        "model": [
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/flint-40b-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "high"
-          },
-          "opencode/mimo-v2.6-flash-free"
-        ],
-        "skills": [
-          "refactor",
-          "verification"
-        ],
-        "mcps": [],
-        "description": "Build agent — refactoring, code edits, build/verify cycle (strongest coder first)"
-      },
-      "prometheus": {
-        "model": [
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
-          },
-          "opencode/nemotron-3-ultra-free",
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "high"
-          }
-        ],
-        "skills": [
-          "ultrawork",
-          "memory"
-        ],
-        "mcps": [],
-        "description": "Planner agent — creates work plans, boulder state, plan files (long-context reasoning)"
-      },
-      "metis": {
-        "model": [
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
-          },
-          "opencode/nemotron-3-ultra-free",
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "high"
-          }
-        ],
-        "skills": [
-          "memory",
-          "verification"
-        ],
-        "mcps": [
-          "context7",
-          "gh_grep"
-        ],
-        "description": "Plan consultant — architecture review, plan consultation (long-context reasoning)"
-      },
-      "momus": {
-        "model": [
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
-          },
-          "opencode/nemotron-3-ultra-free",
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "high"
-          }
-        ],
-        "skills": [
-          "verification"
-        ],
-        "mcps": [],
-        "description": "Plan reviewer — QA gate review, plan review, final approval (read-only)"
-      },
-      "atlas": {
-        "model": [
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/flint-40b-free",
-            "variant": "high"
-          },
-          "opencode/mimo-v2.6-flash-free"
-        ],
-        "skills": [
-          "ultrawork",
-          "refactor",
-          "verification"
-        ],
-        "mcps": [
-          "*",
-          "!context7"
-        ],
-        "description": "Execution agent — carries out approved work plans with boulder state"
-      },
-      "sisyphus-junior": {
-        "model": [
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/glm-5.3-flash-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/flint-40b-free",
-            "variant": "high"
-          },
-          "opencode/mimo-v2.6-flash-free",
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "medium"
-          }
-        ],
-        "skills": [
-          "refactor"
-        ],
-        "mcps": [],
-        "description": "Junior orchestration agent — assisted task execution with notepad state"
-      },
-      "multimodal-looker": {
-        "model": [
-          {
-            "id": "opencode/nemotron-3.5-super-vl-free",
-            "variant": "medium"
-          },
-          {
-            "id": "opencode/deepseek-v4.1-flash-free",
-            "variant": "high"
-          },
-          {
-            "id": "opencode/glm-5.3-flash-free",
-            "variant": "high"
-          },
-          "opencode/mimo-v2.6-flash-free"
-        ],
+      "observer": {
         "skills": [],
         "mcps": [],
-        "description": "Visual analysis of images, PDFs, and diagrams (read-only, vision-capable free models)"
+        "description": "Read-only visual analysis of images, PDFs and diagrams",
+        "model": [
+          "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "nvidia/stepfun-ai/step-5-preview",
+          "nvidia/moonshotai/kimi-k3.1-pro"
+        ]
       }
     }
   }

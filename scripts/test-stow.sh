@@ -20,8 +20,32 @@ export HOME
 
 cd "$REPO_DIR"
 
+# Exercise Git configuration writes against a real disposable repository.
+git init -q --bare "$FIXTURE/git"
+export GIT_DIR="$FIXTURE/git"
+git config --local core.hooksPath custom-hooks
+cp "$GIT_DIR/config" "$FIXTURE/before"
+./sync.sh --simulate zsh >/dev/null
+if [ -e "$HOME/.zshenv" ] || [ -L "$HOME/.zshenv" ]; then
+  echo "FAIL: simulation installed .zshenv" >&2
+  exit 1
+fi
+cmp "$FIXTURE/before" "$GIT_DIR/config"
+
+# A valid package must still fail when the target conflicts.
+printf '%s\n' local > "$HOME/.zshenv"
+if ./sync.sh check zsh >/dev/null 2>&1; then
+  echo "FAIL: check masked a real Stow conflict" >&2
+  exit 1
+fi
+grep -qx local "$HOME/.zshenv"
+rm "$HOME/.zshenv"
+./sync.sh check zsh >/dev/null
+printf 'OK: simulation and conflict checks preserve user files and Git settings\n'
+
 echo "Stowing every package into $TMP_HOME..."
 ./sync.sh >/dev/null
+cmp "$FIXTURE/before" "$GIT_DIR/config"
 
 leaks=$(find "$TMP_HOME" -mindepth 1 -maxdepth 1 ! -name '.*' ! -name 'hypr.sh' -print)
 if [ -n "$leaks" ]; then
@@ -78,3 +102,12 @@ mkdir -p "$FIXTURE/bad/.config" "$FIXTURE/tooling"
 )
 
 printf 'OK: guard rejects leaking packages and non-packages\n'
+
+# Unsafe legacy hooks must not be reintroduced.
+for hook in post-commit pre-push post-push; do
+  if [ -e ".githooks/$hook" ]; then
+    echo "FAIL: obsolete $hook hook" >&2
+    exit 1
+  fi
+done
+test -x .githooks/pre-commit

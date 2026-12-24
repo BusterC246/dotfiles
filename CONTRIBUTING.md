@@ -8,7 +8,9 @@ This is a personal configuration repo managed with [GNU Stow](https://www.gnu.or
 
 1. **Fork the repo** and clone your fork.
 2. **Make your change** — keep it small and focused.
-3. **Test it** — run `./sync.sh --simulate` to make sure stow won't break anything.
+3. **Test it** — run `./sync.sh check` for conflicts, `./scripts/test-stow.sh`
+   for the isolated installation tests, and `lua5.4 tests/hypr-portability.lua`
+   for the shared and local Hyprland layouts.
 4. **Run shellcheck** on any shell scripts you touch.
 5. **Commit** with a clear message and push to your fork.
 6. **Open a pull request** — describe what you changed and why.

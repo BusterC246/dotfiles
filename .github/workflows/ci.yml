@@ -6,16 +6,21 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install stow and shellcheck
         run: |
           sudo apt-get update
-          sudo apt-get install -y stow shellcheck lua5.4 jq
+          sudo apt-get install -y stow shellcheck lua5.4
 
       - name: ShellCheck all shell scripts
         run: |
@@ -33,10 +38,7 @@ jobs:
             shell/.config/shell/interactive.sh \
             bash/.bashrc \
             bash/.bash_login \
-            .githooks/pre-commit \
-            .githooks/post-commit \
-            .githooks/pre-push \
-            .githooks/post-push
+            .githooks/pre-commit
 
       - name: Lua syntax check for Hyprland configs
         run: |
@@ -47,13 +49,12 @@ jobs:
           luac -p hyprland/.config/hypr/monitors.lua
           luac -p hyprland/.config/hypr/window_rules.lua
           luac -p hyprland/.config/hypr/env.lua
-
-      - name: JSON validation for opencode config
-        run: |
-          jq empty opencode/.config/opencode/opencode.json > /dev/null
+          lua5.4 tests/hypr-portability.lua
 
       - name: Validate JSONC configs
-        run: node scripts/validate-jsonc.mjs
+        run: |
+          test -f opencode/.config/opencode/opencode.jsonc
+          node scripts/validate-jsonc.mjs
 
       - name: Reject absolute symlinks
         run: |
@@ -72,7 +73,7 @@ jobs:
 
       - name: Reject runtime artifacts
         run: |
-          found=$(git ls-files | grep -E '(^|/)logs/|service\.json$' || true)
+          found=$(git ls-files --cached --ignored --exclude-standard)
           if [ -n "$found" ]; then
             echo "Runtime artifacts must not be tracked:"
             printf '%s\n' "$found"

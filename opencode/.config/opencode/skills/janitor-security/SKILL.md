@@ -1,12 +1,10 @@
 ---
 name: janitor-security
-description: "Heuristic security scan of installed skills — prompt-injection phrases, hidden unicode instructions, credential-store access, network-pipe-to-shell and payload-smuggling patterns. Use when the user asks 'are my skills safe', wants to scan skills for prompt injection or malware patterns, or before trusting a newly installed skill. Trigger with '/janitor-security'."
-allowed-tools: Read, Bash(bash:*)
-argument-hint: "[--path <dir>] [--json]"
+description: "Heuristic security scan of installed skills — prompt-injection phrases, hidden unicode instructions, credential-store access, network-pipe-to-shell and payload-smuggling patterns. Use when the user asks 'are my skills safe', wants to scan skills for prompt injection or malware patterns, or before trusting a newly installed skill."
 version: 1.6.0
 author: Krzysztof Hendzel <krzysztoff.hendzel@gmail.com>
 license: MIT
-compatibility: Designed for Claude Code. Requires bash 3.2+ (macOS default works). Reads local skill files only; no network access.
+compatibility: Adapted for OpenCode v2. Requires bash 3.2+ and python3. Reads local skill files only; no network access.
 tags:
   - skills
   - security
@@ -32,17 +30,19 @@ Findings are heuristics, not proof: a RISK verdict means "read this before trust
 
 ## Prerequisites
 
-- Claude Code with the skills-janitor plugin installed (provides `scripts/security.sh`)
-- bash 3.2+ (the stock macOS bash works; no external dependencies, no network access)
+- `bash` 3.2+ and `python3`
+- The bundled `scripts/security.sh` and `scripts/paths.sh` in this skill directory (adapted to scan `~/.config/opencode/skills` and project `.opencode/skills`)
 
 ## Instructions
 
 ### Step 1: Run the scan
 
+Set `skill_dir` to the directory of this loaded skill, not the current working directory. Confirm permission for every location scanned.
+
 ```bash
-bash ~/.claude/skills/skills-janitor/scripts/security.sh           # all installed skills
-bash ~/.claude/skills/skills-janitor/scripts/security.sh --json    # machine-readable
-bash ~/.claude/skills/skills-janitor/scripts/security.sh --path ~/some/skill-dir   # one directory
+bash "$skill_dir/scripts/security.sh"           # all installed skills
+bash "$skill_dir/scripts/security.sh" --json    # machine-readable
+bash "$skill_dir/scripts/security.sh" --path ~/some/skill-dir   # one directory
 ```
 
 ### Step 2: Present verdicts honestly
@@ -51,9 +51,9 @@ Per-skill verdict: **RISK** (any HIGH finding), **REVIEW** (any MEDIUM), **PASS*
 
 ### Step 3: Recommend next steps
 
-- RISK on a skill the user doesn't recognize or need → `/janitor-swipe` or delete it outright
+- RISK on a skill the user doesn't recognize or need → remove it from `~/.config/opencode/skills`
 - RISK on a known/trusted tool → read the flagged file once, then move on
-- Before installing something new → `/janitor-discover <url>` runs this same scan pre-install
+- Before installing something new → run this same script with `--path <downloaded-skill-dir>`
 
 ## Output
 
@@ -62,7 +62,7 @@ Summary line (`Scanned: N | RISK: x | REVIEW: y | PASS: z`) followed by flagged 
 ## Error Handling
 
 1. **Error**: `security.sh: No such file or directory`
-   **Solution**: The plugin is installed under a different root — locate it with `ls ~/.claude/skills` or check the plugin cache.
+   **Solution**: Check `scripts/` — the scripts are bundled with this skill in this setup.
 
 2. **Error**: Everything shows PASS but the user expected a finding
    **Solution**: The scan covers markdown and script files up to 1MB, 200 files per skill; binaries and huge files are skipped. Check the specific file manually.
@@ -82,11 +82,4 @@ Summary line (`Scanned: N | RISK: x | REVIEW: y | PASS: z`) followed by flagged 
 
 **Input**: "Scan ~/Downloads/cool-skill before I install it."
 
-**Output**: Run with `--path ~/Downloads/cool-skill` and present the verdict; suggest `/janitor-discover` for the overlap check too.
-
-## Resources
-
-- Scan engine (plugin-relative): `{baseDir}/../../scripts/security.sh`
-- `/janitor-discover <url>` — pre-install check (overlap + this security scan on the fetched SKILL.md)
-- `/janitor-report` — general health check (errors, duplicates, broken skills)
-- `/janitor-swipe` — delete what you don't trust
+**Output**: Run with `--path ~/Downloads/cool-skill` and present the verdict.

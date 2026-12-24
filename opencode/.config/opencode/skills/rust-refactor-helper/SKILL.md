@@ -1,18 +1,18 @@
 ---
 name: rust-refactor-helper
-description: "Safe Rust refactoring with LSP analysis. Triggers on: /refactor, rename symbol, move function, extract, 重构, 重命名, 提取函数, 安全重构"
-argument-hint: "<action> <target> [--dry-run]"
-allowed-tools: ["LSP", "Read", "Glob", "Grep", "Edit"]
+description: "Rust refactoring: rename, extract, move, with safe manual edits"
 ---
 
 # Rust Refactor Helper
 
 Perform safe refactoring with comprehensive impact analysis.
 
+Use the examples as requests, not shell commands. OpenCode v2 does not provide native LSP tools. Treat LSP operations below as conceptual examples only. Use project search, inspect definitions and callers, and check available compiler or test results. Flag ambiguous matches, macros and dynamic dispatch rather than claiming complete coverage. Do not install tools or edit files for a read-only query.
+
 ## Usage
 
 ```
-/rust-refactor-helper <action> <target> [--dry-run]
+@rust-refactor-helper <action> <target> [--dry-run]
 ```
 
 **Actions:**
@@ -22,9 +22,9 @@ Perform safe refactoring with comprehensive impact analysis.
 - `move <symbol> <dest>` - Move to module
 
 **Examples:**
-- `/rust-refactor-helper rename parse_config load_config`
-- `/rust-refactor-helper extract-fn src/main.rs:20-35`
-- `/rust-refactor-helper move UserService src/services/`
+- `@rust-refactor-helper rename parse_config load_config`
+- `@rust-refactor-helper extract-fn src/main.rs:20-35`
+- `@rust-refactor-helper move UserService src/services/`
 
 ## LSP Operations Used
 
@@ -258,7 +258,7 @@ src/
 Always use `--dry-run` first to preview changes:
 
 ```
-/rust-refactor-helper rename old_name new_name --dry-run
+@rust-refactor-helper rename old_name new_name --dry-run
 ```
 
 This shows all changes without applying them.

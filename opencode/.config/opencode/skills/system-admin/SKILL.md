@@ -1,6 +1,6 @@
 ---
 name: system-admin
-description: Linux system administration and monitoring
+description: "Linux system administration and monitoring: view system info, monitor resources, manage systemd services, and troubleshoot."
 version: 1.0.0
 author: terminal-skills
 tags: [linux, system, monitoring, admin]
