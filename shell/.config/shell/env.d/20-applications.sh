@@ -1,0 +1,23 @@
+#!/bin/sh
+export OPENCODE_ENABLE_EXA=1
+export OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS=true
+export CLICOLOR=1
+export MANPAGER="sh -c 'sed -u -e \"s/\\x1B\\[[0-9;]*m//g; s/.\\x08//g\" | bat -p -lman'"
+export BASH_COMPLETION_USER_FILE="$XDG_CONFIG_HOME/bash-completion/bash_completion"
+export DISCORD_USER_DATA_DIR="$XDG_DATA_HOME"
+export FFMPEG_DATADIR="$XDG_CONFIG_HOME/ffmpeg"
+export GIT_CONFIG_GLOBAL="$XDG_CONFIG_HOME/git/config"
+export GNUPGHOME="$XDG_DATA_HOME/gnupg"
+export INPUTRC="$XDG_CONFIG_HOME/readline/inputrc"
+export LESSHISTFILE="$XDG_STATE_HOME/less/history"
+export OPENCODE_CONFIG="$XDG_CONFIG_HOME/opencode/opencode.jsonc"
+export OPENCODE_CONFIG_DIR="$XDG_CONFIG_HOME/opencode"
+export PASSWORD_STORE_DIR="$XDG_DATA_HOME/password-store"
+export RANDFILE="$XDG_STATE_HOME/openssl/rnd"
+export RIPGREP_CONFIG_PATH="$XDG_CONFIG_HOME/ripgrep/config"
+export TERMINFO="$XDG_DATA_HOME/terminfo"
+export TERMINFO_DIRS="$XDG_DATA_HOME/terminfo:/usr/share/terminfo"
+export VSCODE_PORTABLE="$XDG_DATA_HOME/vscode"
+export WGETRC="$XDG_CONFIG_HOME/wgetrc"
+export WINEARCH=wow64
+export WINEPREFIX="$XDG_DATA_HOME/wineprefixes/default"

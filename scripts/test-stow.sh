@@ -20,6 +20,28 @@ export HOME
 
 cd "$REPO_DIR"
 
+# Check login defaults without inheriting the running desktop's environment.
+mkdir -p "$FIXTURE/login/.config/shell/env.d"
+cp shell/.config/shell/env.sh "$FIXTURE/login/.config/shell/"
+cp shell/.config/shell/env.d/[0-4]*.sh "$FIXTURE/login/.config/shell/env.d/"
+env -i HOME="$FIXTURE/login" PATH="$PATH" XDG_RUNTIME_DIR="$FIXTURE" sh -e <<'CURSOR_TEST'
+  . "$HOME/.config/shell/env.sh"
+  test "${XCURSOR_PATH%%:*}" = "$HOME/.local/share/icons"
+  case ":$XCURSOR_PATH:" in *:/usr/share/icons:*) ;; *) exit 1 ;; esac
+  test ! -e "$HOME/.icons"
+  test ! -e "$HOME/.cursors"
+  XDG_DATA_HOME="$HOME/custom data"
+  unset XCURSOR_PATH
+  . "$HOME/.config/shell/env.sh"
+  test "${XCURSOR_PATH%%:*}" = "$XDG_DATA_HOME/icons"
+  XCURSOR_PATH=/custom/icons
+  . "$HOME/.config/shell/env.sh"
+  test "$XCURSOR_PATH" = /custom/icons
+CURSOR_TEST
+env -i HOME="$FIXTURE/login" PATH="$PATH" ./scripts/setup-shell.sh
+test -d "$FIXTURE/login/.local/state/zsh"
+test -d "$FIXTURE/login/.cache/npm"
+
 # Exercise Git configuration writes against a real disposable repository.
 git init -q --bare "$FIXTURE/git"
 export GIT_DIR="$FIXTURE/git"

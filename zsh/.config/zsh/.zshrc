@@ -21,11 +21,8 @@ mkdir -p -- "${_compdump:h}"
 compinit -d "$_compdump"
 _comp_options+=(globdots)
 
-[[ -r "$HOME/.config/shell/interactive.sh" ]] && . "$HOME/.config/shell/interactive.sh"
+[[ -r $XDG_CONFIG_HOME/shell/interactive.sh ]] && source "$XDG_CONFIG_HOME/shell/interactive.sh"
 
-. /usr/share/zsh/site-functions/zsh-syntax-highlighting.zsh
-
-# opencode
-export PATH="$HOME/.opencode/bin:$PATH"
-
-. "$HOME/.local/bin/env"
+if [[ -r /usr/share/zsh/site-functions/zsh-syntax-highlighting.zsh ]]; then
+  source /usr/share/zsh/site-functions/zsh-syntax-highlighting.zsh
+fi

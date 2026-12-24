@@ -20,7 +20,7 @@ jobs:
       - name: Install stow and shellcheck
         run: |
           sudo apt-get update
-          sudo apt-get install -y stow shellcheck lua5.4
+          sudo apt-get install -y stow shellcheck lua5.4 zsh
 
       - name: ShellCheck all shell scripts
         run: |
@@ -30,15 +30,20 @@ jobs:
             uninstall.sh \
             scripts/stow-lib.sh \
             scripts/test-stow.sh \
+            scripts/test-shell.sh \
+            scripts/setup-shell.sh \
             hyprland/.config/hypr/scripts/wallpaper.sh \
             hyprland/.config/hypr/scripts/xdg-portal.sh \
             hypridle/.config/hypr/scripts/resume.sh \
             hypridle/.config/hypr/scripts/suspend.sh \
-            shell/.config/shell/env.sh \
-            shell/.config/shell/interactive.sh \
+            shell/.config/shell/*.sh \
+            shell/.config/shell/env.d/[0-4]*.sh \
             bash/.bashrc \
             bash/.bash_login \
             .githooks/pre-commit
+
+      - name: Test shared shell environment
+        run: ./scripts/test-shell.sh
 
       - name: Lua syntax check for Hyprland configs
         run: |

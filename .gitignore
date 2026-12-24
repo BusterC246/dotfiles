@@ -22,6 +22,7 @@ lazy-lock.json
 
 # Optional Hyprland modules contain host-specific settings.
 /hyprland/.config/hypr/*_local.lua
+/shell/.config/shell/env.d/90-local.sh
 
 *.swp
 *.swo

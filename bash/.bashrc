@@ -8,9 +8,8 @@ PS1="\[\e[92;1m\]\u@\h \[\e[94m\]\w \$\[\e[0m\] "
 
 set -o vi
 
-[ -r "$HOME/.config/shell/env.sh" ] && . "$HOME/.config/shell/env.sh"
-[ -r "$HOME/.config/shell/interactive.sh" ] && . "$HOME/.config/shell/interactive.sh"
-
-. "$HOME/.local/bin/env"
-
-export GHIDRA_INSTALL_DIR=/tmp/ghidra
+if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" ]; then
+  if . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" && [ -r "$XDG_CONFIG_HOME/shell/interactive.sh" ]; then
+    . "$XDG_CONFIG_HOME/shell/interactive.sh"
+  fi
+fi

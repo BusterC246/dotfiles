@@ -20,7 +20,18 @@ credentials. Keep the included `.gitignore` when copying to a new repository.
    A missing file can leave memory in a temporary package directory.
 3. Ensure `SHELL` names an installed shell. REA is disabled. Before enabling
    it, put the Ghidra installation directory in `.local/ghidra-dir` and
-   configure Java in the environment. The optional [snip plugin](https://github.com/VincentHardouin/opencode-snip/blob/v3.0.1/README.md)
+   configure Java in the environment. [REA 7.2.0](https://github.com/morluto/rea/blob/rea-agents-7.2.0/docs/getting-started/installation.md)
+   requires Ghidra 12.x starting at 12.2 and a compatible JDK. No Bash
+   export is needed. If Gentoo's `support/analyzeHeadless` lacks execute
+   permission, use an ignored `.local/ghidra-gentoo/` directory with links
+   to the installed files and an executable copy of that launcher under
+   `support/`. Refresh the launcher after Ghidra upgrades. To check the provider:
+
+   ```sh
+   GHIDRA_INSTALL_DIR="$(cat .local/ghidra-dir)" npx -y rea-agents@7.2.0 doctor --provider ghidra --json
+   ```
+
+   The optional [snip plugin](https://github.com/VincentHardouin/opencode-snip/blob/v3.0.1/README.md)
    needs the separate `snip` executable on `PATH` to filter output.
 4. Check `opencode models` and `opencode models --standalone` before relying
    on the preset. Free models can disappear. Observer requires a separately

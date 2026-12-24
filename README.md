@@ -57,6 +57,32 @@ To remove everything:
 ./uninstall.sh
 ```
 
+## Shared Bash and Zsh environment
+
+On a fresh installation, run `./scripts/setup-shell.sh` once before
+`./sync.sh shell bash zsh` to prepare application directories. The setup
+script is optional; simply loading the environment creates no directories.
+Bash prefers an existing `~/.bash_profile` over `~/.bash_login`, so check
+that it delegates to the tracked startup files if you keep one.
+
+`~/.config/shell/env.sh` sources POSIX shell fragments in this order:
+`00-xdg`, `10-path`, `20-applications`, `30-development`, `40-desktop`.
+Put machine-specific exports in `env.d/90-local.sh` next to those files.
+It loads last and is ignored by Git. Keep prompts, completion and keybindings
+in the shell-specific files. Shared aliases and functions live in `aliases.sh`
+and `functions.sh`; `interactive.sh` handles keychain startup.
+
+When migrating, move any required GPU overrides (`LIBVA_DRIVER_NAME`,
+`RUSTICL_ENABLE`, `VDPAU_DRIVER`) to `90-local.sh`; fresh clones no longer
+assume AMD hardware. Local and OpenCode binaries are added before system
+directories if absent. Installer-generated `~/.local/bin/env` is no longer
+sourced. npm uses its default temporary directory instead of `NPM_CONFIG_TMP`.
+
+Run `shell_reload` to reread settings, aliases and functions without restarting
+keychain. Existing overrides remain in effect; unset old values first if
+changing a default. A new desktop login refreshes apps outside the shell.
+Run `./scripts/test-shell.sh` to check sh, Bash and Zsh in isolation.
+
 ## Dependencies
 
 Most of these are cosmetic — the dotfiles work without them, they just won't look the same. Install them if you want the Gruvbox/Dvorak look:
@@ -64,6 +90,11 @@ Most of these are cosmetic — the dotfiles work without them, they just won't l
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font
 - [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursor theme
 - [Ayu](https://github.com/dempfi/ayu) color scheme
+
+Install Bibata under `${XDG_DATA_HOME:-$HOME/.local/share}/icons/`. The shell
+package adds this directory to Xcursor's default search path for X11 and
+XWayland apps without creating `~/.icons`. An existing `XCURSOR_PATH` takes
+precedence. Log out and back in to refresh the desktop environment.
 
 Here's what each theme-related package controls:
 
@@ -74,7 +105,7 @@ Here's what each theme-related package controls:
 | `kvantum/` | Qt5 apps (Kvantum theme engine) | AyuDark |
 | `kitty/` | Kitty terminal font | JetBrains Mono |
 | `wezterm/` | Wezterm terminal color scheme | Gruvbox Dark |
-| `shell/.config/shell/env.sh` | GTK theme, cursor theme, XKB layout | overridable via env vars |
+| `shell/.config/shell/env.d/40-desktop.sh` | GTK theme, cursor theme, XKB layout | overridable via `90-local.sh` |
 
 Most values can be overridden with environment variables instead of editing files:
 
