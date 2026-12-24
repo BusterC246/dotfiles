@@ -60,9 +60,6 @@
           "rea-agents@7.2.0",
           "mcp"
         ],
-        "environment": {
-          "GHIDRA_INSTALL_DIR": "{file:.local/ghidra-dir}"
-        },
         "disabled": true
       },
       "memory": {
