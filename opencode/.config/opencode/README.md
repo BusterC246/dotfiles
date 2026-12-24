@@ -72,7 +72,7 @@ preserve attribution.
 - `commands/`, `skills/` — slash commands and local skills
 
 Explorer handles both repository and documentation searches in
-[Slim 3.0.9](https://github.com/alvinunreal/oh-my-opencode-slim/blob/v3.0.9/docs/configuration.md).
+[Slim 3.0.10](https://github.com/alvinunreal/oh-my-opencode-slim/blob/v3.0.10/docs/configuration.md).
 Use project type checks, linters and tests for diagnostics:
 [OpenCode v2](https://opencode.ai/docs/migrate-v1/) does not run the legacy
 LSP configuration. Some imported skills include examples for other clients;
